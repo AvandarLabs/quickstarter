@@ -12,3 +12,5 @@ dist
 
 # Diff duet session files
 .diff-duet
+
+.env.local
