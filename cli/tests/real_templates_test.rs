@@ -470,3 +470,18 @@ fn every_web_capability_builds_before_it_type_checks() {
         }
     }
 }
+
+#[test]
+fn every_typescript_project_type_asks_which_layout() {
+    let catalog = catalog();
+    for project_type in catalog.project_types.iter().filter(|one| one.language == "typescript") {
+        let fitting = compatibility::compatible(&catalog.capabilities, project_type);
+        let questions: Vec<String> =
+            groups::choice_groups(&fitting).iter().map(groups::ChoiceGroup::question).collect();
+        assert!(
+            questions.iter().any(|question| question == "Which layout?"),
+            "{}: {questions:?}",
+            project_type.key
+        );
+    }
+}

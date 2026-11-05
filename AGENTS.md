@@ -12,9 +12,10 @@ Read [`docs/scaffolder.md`](docs/scaffolder.md) before changing composition
 behavior.
 
 A generated repo carries **tags** of two types: exactly one **project type**
-(`typescript:web`, `rust:cli`), which decides the build system, the starting
-files, and the language's skills, plus any number of **capabilities**
-(`tanstack-router`, `tanstack-start`, `rust-tui`) layered on top. Which
+(`typescript:web`, `typescript:node`, `rust:cli`), which decides the build
+system, the starting files, and the language's skills, plus any number of
+**capabilities** (`tanstack-router`, `tanstack-start`, `single-package`,
+`monorepo`, `rust-tui`) layered on top. Which
 combinations are legal is declared by the tags themselves (`projectTypes`,
 `languages`, `conflictsWith`) and read by `cli/src/catalog/`, never hardcoded.
 Capabilities that exclude one another form a choice group, and a group that
@@ -23,13 +24,22 @@ an optional extra (`rust-tui` on `rust:cli`).
 
 A project is composed with four techniques:
 
-- **Overlay** (`cli/src/compose/overlay.rs`): copy `base/files`, then the
-  project type's `files`, then each chosen capability's `files`. Later layers
-  win, so a capability owns a whole file (its `vite.config.ts`) that its
-  project type also ships.
+- **Overlay** (`cli/src/compose/overlay.rs`, ordered by
+  `cli/src/compose/plan.rs`): copy `base/files`, then the language layer's
+  `files` (`languages/<language>/`), then each shared layer the project type
+  names (`shared/<name>/`), then the project type's `files` and `package`, then
+  each chosen capability's `files` and `package`. Later layers win, so a
+  capability owns a whole file (its `vite.config.ts`) that its project type
+  also ships. `files/` always lands at the project root; `package/` lands where
+  the starter package lives, which is the root unless a **workspace**
+  capability (`"workspace": true`, today `monorepo`) moves it to
+  `<packagesDir>/<package name>`.
 - **Manifest merge** (`cli/src/compose/package_json.rs`,
-  `cli/src/compose/cargo_toml.rs`): the project type's dependency manifest plus
-  each capability's fragment. Which merge runs is the `ManifestKind` detected
+  `cli/src/compose/cargo_toml.rs`): the language layer's manifest (the shared
+  tooling) with the project type's and each capability's merged on top, or the
+  project type's alone when the language ships none. A workspace writes two:
+  the root (language plus the workspace capability's fragment) and the package
+  (project type plus every other capability's fragment). Which merge runs is the `ManifestKind` detected
   from the manifest at the project type's layer root (`package.json` or
   `Cargo.toml`); a project type that ships neither composes without one rather
   than failing, and a capability fragment of the other kind is refused by name
@@ -44,7 +54,10 @@ A project is composed with four techniques:
   holding nothing but a token, declared empty by the project type that owns the
   file and filled by a capability that needs the line. Today `EXTRA_MODULES`,
   `EXTRA_SUBCOMMANDS` and `EXTRA_DISPATCH` in the `rust:cli` source, and
-  `EXTRA_RULES` in the base `AGENTS.md`, which every project type declares. A
+  `EXTRA_RULES` and `LAYOUT_RULES` in the base `AGENTS.md`, which every
+  project type declares (the layout capability fills the second), and
+  `LANGUAGE_RULES` / `LANGUAGE_IGNORES`, which a language layer fills and a
+  project type with no language layer declares empty. A
   seam line whose value is empty is deleted whole, newline included, so a
   project that took no capability has no blank hole and still passes
   `cargo fmt --check`.
@@ -66,8 +79,17 @@ free text.
 - A change that should affect **every** project, whatever its language, goes
   in `templates/base/`. Keep that layer small: it holds `AGENTS.md`, the
   `README.md`, `.gitignore`, `docs/skills.md`, and the skills update script.
+- A change every project type of one language needs goes in
+  `templates/languages/<language>/`: its `files/`, its `package.json` (the
+  shared tooling), and its `language.json` tokens. A project type's token of
+  the same name wins.
+- A change several project types of *different* languages need (the CLI
+  experience rules) goes in `templates/shared/<name>/files/`, and each project
+  type opts in with `"shared": ["<name>"]`.
 - A change specific to one language and product goes in
-  `templates/project-types/<slug>/`. Deep language rules belong in its
+  `templates/project-types/<slug>/`. What belongs to the starter package
+  (source, its tsconfig, its test config) goes in `package/`; what belongs to
+  the repository root (rules, lint config) goes in `files/`. Deep language rules belong in its
   `files/docs/rules/`, not in a token value.
 - A change specific to one library goes in `templates/capabilities/<slug>/`,
   along with the compatibility it declares (`projectTypes`, `languages`,
@@ -118,7 +140,7 @@ token, so its own `scripts/skills/update-skills.sh` can update them the same
 way. Another self-installing skill means teaching
 `cli/src/skills/commands.rs` about it and that script how to update it. A new
 project type wires that one script to its own task runner (`pnpm skills:update`
-on `typescript:web`, `just skills-update` on `rust:cli`).
+from the TypeScript language layer, `just skills-update` on `rust:cli`).
 
 `cli/tests/skills_manifest_test.rs` guards the manifest's invariants: every
 spec well formed and unique, a non-empty `global`, and the tags the manifest

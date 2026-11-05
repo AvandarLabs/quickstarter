@@ -1,17 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": [
-    "./oxlint.typescript.json"
-  ],
+  "extends": ["./oxlint.typescript.json"],
   "overrides": [
     {
-      "files": [
-        "**/*.{js,jsx,ts,tsx}"
-      ],
-      "plugins": [
-        "react",
-        "jsx-a11y"
-      ],
+      "files": ["**/*.{js,jsx,ts,tsx}"],
+      "plugins": ["react", "jsx-a11y"],
       "env": {
         "browser": true
       },
@@ -40,10 +33,7 @@
         "react/jsx-filename-extension": [
           "warn",
           {
-            "extensions": [
-              ".tsx",
-              ".jsx"
-            ]
+            "extensions": [".tsx", ".jsx"]
           }
         ],
         "react/react-in-jsx-scope": "off"

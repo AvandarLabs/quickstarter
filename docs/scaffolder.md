@@ -27,7 +27,7 @@ library or framework layered on top, and a project has any number of them.
 | Key | `<language>:<product>` | a plain name |
 | Declared in | `project-types/<slug>/` | `capabilities/<slug>/` |
 | Decides | build system, starting files, language skills | one library |
-| Today | `typescript:web`, `rust:cli` | `tanstack-router`, `tanstack-start`, `rust-tui` |
+| Today | `typescript:web`, `typescript:node`, `rust:cli` | `tanstack-router`, `tanstack-start`, `single-package`, `monorepo`, `rust-tui` |
 
 Which combinations are legal is declared data, not code. A capability names the
 `projectTypes` and the `languages` it fits (an empty list restricts nothing)
@@ -44,10 +44,13 @@ the three can be chosen together. A group whose members fit the chosen project
 type is a **required** choice; a capability that excludes nothing is an
 independent optional one.
 
-Today that produces one question per project type. Both TanStack capabilities
-require `typescript:web` and exclude each other, so a web project picks exactly
-one router. `rust-tui` requires `rust:cli` and excludes nothing, so a Rust
-project is offered it as an optional extra rather than made to choose.
+Today that produces these questions. Both TanStack capabilities require
+`typescript:web` and exclude each other, so a web project picks exactly one
+router ("Which TanStack?"). `single-package` and `monorepo` fit both TypeScript
+project types and exclude each other, so every TypeScript project picks a
+layout ("Which layout?"). `rust-tui` requires `rust:cli` and excludes nothing,
+so a Rust project is offered it as an optional extra rather than made to
+choose.
 
 A slug is a directory name (`rust-cli`) and a key is the tag id (`rust:cli`).
 They differ because a key carries a `:`, which a directory name cannot, so the
@@ -59,18 +62,29 @@ slug is read from the directory rather than declared.
 templates/
 ├── base/
 │   └── files/                 # what every project type needs
+├── languages/<language>/      # optional, keyed by a project type's language
+│   ├── language.json          # tokens every project type of it shares
+│   ├── package.json           # or Cargo.toml: the shared tooling, and the
+│   │                          #   merge base when present
+│   └── files/                 # tooling every project type of it shares
+├── shared/<name>/
+│   └── files/                 # files project types of different languages
+│                              #   opt into with "shared": ["<name>"]
 ├── project-types/<slug>/
-│   ├── project-type.json      # key, name, language, order, tokens
-│   ├── package.json           # or Cargo.toml: the merge base, and what
-│   │                          #   decides which merge the project runs
-│   └── files/                 # what this kind of project starts from
+│   ├── project-type.json      # key, name, language, order, tokens, shared,
+│   │                          #   packagesDir
+│   ├── package.json           # or Cargo.toml: the package's manifest
+│   ├── files/                 # what lands at the repository root
+│   └── package/               # the starter package: the root, or its own
+│                              #   directory in a workspace
 └── capabilities/<slug>/
-    ├── capability.json        # key, name, order, tokens, and the
+    ├── capability.json        # key, name, order, tokens, workspace, and the
     │                          #   compatibility: projectTypes,
     │                          #   languages, conflictsWith
     ├── package.json           # or Cargo.toml: a fragment merged onto the
-    │                          #   project type's, and of the same kind
-    └── files/                 # what this library adds or overrides
+    │                          #   package's, and of the same kind
+    ├── files/                 # what this library adds at the root
+    └── package/               # what it adds to the starter package
 ```
 
 - **base** holds only what every project type needs, whatever its language:
@@ -78,6 +92,16 @@ templates/
   that point at it), `README.md`, `.gitignore`, `docs/skills.md`, and
   `scripts/skills/update-skills.sh`. Every line in it that differs between
   project types is a `{{TOKEN}}`.
+- **languages** each hold what every project type of one language shares.
+  `languages/typescript/` holds the skills CLI under `scripts/`, the oxlint and
+  oxfmt configuration, `tsconfig.base.json`, the TypeScript rules, and the
+  root `package.json` with the tooling and the `pnpm` scripts that run it. A
+  language with one project type (Rust today) needs no layer.
+- **shared** layers hold what project types of *different* languages share,
+  which neither the base layer (every project) nor a language layer can hold.
+  `shared/cli/` holds the language-agnostic `docs/rules/cli-ux.md` that both
+  `rust:cli` and `typescript:node` opt into; each also ships its own
+  `cli-<language>.md` saying where those rules live in its code.
 - **project-types** each contribute one language and product: its source,
   config, task runner, and `docs/rules/*.md`. The deep language rules are
   shipped as files rather than squeezed into token values.
@@ -99,8 +123,11 @@ lives, which manifest the project merges, and how the token map stacks, so
 `mod.rs` stays a list of steps. Substitution has one case worth its own name,
 the **seam**, described after the three.
 
-1. **Overlay** (`overlay.rs`): copy `base/files`, then the project type's
-   `files`, then each chosen capability's `files` in `order`. Later layers win,
+1. **Overlay** (`overlay.rs`): copy `base/files`, the language layer's
+   `files`, each shared layer's `files`, then the project type's `files` and
+   `package`, then each chosen capability's `files` and `package` in `order`.
+   `files/` lands at the root and `package/` where the starter package lives
+   (see "Layouts" below). Later layers win,
    so a capability owns a whole divergent file (each router ships its own
    `vite.config.ts`). Symlinks are recreated as links, not dereferenced, so the
    generated `CLAUDE.md -> AGENTS.md` link is preserved.
@@ -116,10 +143,13 @@ the **seam**, described after the three.
    command, a later capability winning over an earlier one.
 3. **Token substitution** (`tokens.rs`): after overlay and merge, `{{TOKEN}}`
    placeholders are filled in across the composed tree. Values come from the
-   project type's `tokens`, then each capability's (so a capability wins, and a
-   later capability wins over an earlier one), then the tokens the CLI computed
-   itself, then the built-in `PROJECT_NAME` (display name) and `PACKAGE_NAME`
-   (npm-safe name), which nothing may override.
+   language layer's `language.json`, then the project type's `tokens`, then
+   each capability's (so a capability wins, and a later capability wins over an
+   earlier one), then the tokens the CLI computed itself, then the built-ins,
+   which nothing may override: `PROJECT_NAME` (display name), `PACKAGE_NAME`
+   (npm-safe name), `PACKAGE_PATH` (where the starter package lives: `.` or
+   `packages/<name>`), and `ROOT_FROM_PACKAGE` (the way back: `.` or `../..`,
+   which is how a package's `tsconfig.json` extends the root's base).
 
 A capability whose manifest fragment is of the kind the project does not merge
 is refused by name, and so is any fragment at all on a project type that ships
@@ -216,6 +246,32 @@ line disappears.
 `NEXT_STEPS` is the exception that never reaches a file: it is a project-type
 token the CLI itself reads to print what to run once the project exists
 (`cli/src/app.rs`), because a Rust project is not started with `pnpm install`.
+
+## Layouts: a single package or a workspace
+
+Every TypeScript project chooses a layout. The two layout capabilities exclude
+each other, so they form one required question.
+
+| | `single-package` | `monorepo` |
+| --- | --- | --- |
+| Root | the package itself | shared tooling only, plus `pnpm-workspace.yaml` |
+| Starter package | the root | `<packagesDir>/<name>`: `apps/` for web, `packages/` for Node |
+| Manifests | one: language + project type + capabilities | two: root (language + `monorepo`) and package (project type + other capabilities) |
+| Root scripts | the package's own | `build`, `type-check`, and `test` recurse with `pnpm -r`; `dev` filters to the starter |
+
+A capability that sets `"workspace": true` is what moves the `package/` layers.
+`ComposePlan::workspace` refuses two such capabilities, and one chosen for a
+project type that declares no `packagesDir`, so files never land somewhere
+nobody decided. That split is also why a project type keeps root files
+(`docs/rules`, the lint config) in `files/` and everything that belongs to the
+package (source, its `tsconfig.json`, its test config) in `package/`: the same
+template then composes correctly either way, with `ROOT_FROM_PACKAGE` bridging
+the one path that differs.
+
+The repository's own tooling under `scripts/` is the same in both layouts: it
+is type-checked by `scripts/tsconfig.json` and tested by
+`scripts/vitest.config.ts` (`pnpm type-check:scripts`, `pnpm test:scripts`),
+never by the package's configs, so neither has to know where it sits.
 
 ## The command-line surface
 
@@ -335,9 +391,12 @@ project could carry at once may not define the same token.
    `real_templates_test` fails on an unfilled token. Today that means
    `STACK_SUMMARY`, `STACK_DESCRIPTION`, `PROJECT_TYPE_RULES`,
    `BUILD_TEST_BLOCK`, `PROJECT_TYPE_IGNORES`, `SKILLS_LIST_COMMAND`,
-   `SKILLS_INSTALL_COMMAND`, `SKILLS_UPDATE_COMMAND`, `SKILLS_RESTORE_NOTE` and
-   the base layer's seam, `EXTRA_RULES` (empty), minus any that a capability
-   the project type requires supplies instead. Add `NEXT_STEPS` as well, so a
+   `SKILLS_INSTALL_COMMAND`, `SKILLS_UPDATE_COMMAND`, `SKILLS_RESTORE_NOTE`,
+   `LANGUAGE_RULES`, `LANGUAGE_IGNORES`, and the base layer's seams,
+   `EXTRA_RULES` and `LAYOUT_RULES` (both empty), minus any that the language
+   layer or a capability the project type requires supplies instead. A
+   TypeScript project type gets the `SKILLS_*` and `LANGUAGE_*` ones from
+   `languages/typescript/language.json`. Add `NEXT_STEPS` as well, so a
    run ends by printing how to start this kind of project.
 3. Leave a seam wherever a capability will have to add a line to a file you
    own, declare it empty here, and name it in this document. `rust:cli` leaves
@@ -488,7 +547,7 @@ dependency.
 
 | Project type | Entry point | Where it is declared |
 | --- | --- | --- |
-| `typescript:web` | `pnpm skills:update` | `scripts` in `package.json` |
+| `typescript:web`, `typescript:node` | `pnpm skills:update` | `scripts` in the TypeScript language layer's `package.json` |
 | `rust:cli` | `just skills-update` | the `justfile` at the project root |
 
 Rust has no built-in task registry, which is exactly why `just` and

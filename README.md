@@ -32,17 +32,21 @@ number of **capabilities**, each a library or framework layered on top.
 
 | Project type | What you get |
 | --- | --- |
-| `typescript:web` | Vite + React + Mantine in TypeScript, with oxlint, oxfmt, vitest, and the `pnpm` scripts that run them. Needs a router. |
+| `typescript:web` | Vite + React + Mantine in TypeScript, with oxlint, oxfmt, vitest, and the `pnpm` scripts that run them. Needs a router and a layout. |
+| `typescript:node` | A Node.js command-line tool in TypeScript: Acclimate for arguments, `tsx` while developing, `tsc` to build `dist/`, plus the same oxlint, oxfmt, and vitest tooling. Needs a layout. |
 | `rust:cli` | A command-line tool with a terminal UI: cargo, clap, ratatui over crossterm, anyhow, a `justfile` of tasks, and an `./install.sh`. No capabilities yet. |
 
 | Capability | What it adds |
 | --- | --- |
 | `tanstack-router` | A client-side single-page app, no server. Needs `typescript:web`. |
 | `tanstack-start` | Server-side rendering and server functions. Needs `typescript:web`. |
+| `single-package` | One package at the repository root. Fits both TypeScript project types. |
+| `monorepo` | A pnpm workspace: the shared tooling at the root, and the starter package under `apps/<name>` (web) or `packages/<name>` (Node). Fits both TypeScript project types. |
 
-Those two exclude each other, so a `typescript:web` project chooses exactly one
-of them. That is the question the scaffolder asks, and the one `--yes` requires
-you to have answered.
+Capabilities that exclude each other are one question: a `typescript:web`
+project chooses one router, and every TypeScript project chooses one layout.
+Those are the questions the scaffolder asks, and the ones `--yes` requires you
+to have answered.
 
 ## Usage
 
@@ -54,10 +58,11 @@ It asks for whatever you did not pass on the command line:
 
 1. **Project name** (`--name`, required).
 2. **Where to create it** (`--dir`, defaults to the current directory).
-3. **Which project type** (`--project-type`): TypeScript web app or Rust CLI.
+3. **Which project type** (`--project-type`): TypeScript web app, TypeScript
+   Node CLI, or Rust CLI.
 4. **Which capabilities** (`--capability`): one question per set of mutually
-   exclusive ones, so a web project is asked which TanStack it wants. A Rust
-   CLI is asked nothing here, because it has no capabilities.
+   exclusive ones, so a web project is asked which TanStack it wants and every
+   TypeScript project which layout. A Rust CLI is offered its optional extras.
 
 Every list is arrow-key (or `j`/`k`) selectable. Then it clones the latest
 templates, composes your project, and writes only the finished files to
@@ -73,7 +78,11 @@ Every question has a flag, so you can answer some, all, or none of them:
 
 # A TypeScript web app, with no questions at all.
 ./bootstrapNewRepo.sh --name "My App" --dir ~/src \
-  --project-type typescript:web --capability tanstack-router --yes
+  --project-type typescript:web --capability single-package,tanstack-router --yes
+
+# A Node command-line tool in a pnpm workspace.
+./bootstrapNewRepo.sh --name "My Tools" --dir ~/src \
+  --project-type typescript:node --capability monorepo --yes
 
 # A Rust command-line tool.
 ./bootstrapNewRepo.sh --name "My Tool" --dir ~/src \
@@ -84,7 +93,7 @@ Every question has a flag, so you can answer some, all, or none of them:
 | --- | --- |
 | `-n`, `--name <NAME>` | Project name. Required under `--yes`. |
 | `-d`, `--dir <DIR>` | Where to create it. Defaults to the current directory. |
-| `-p`, `--project-type <KEY>` | `typescript:web` or `rust:cli`. Required under `--yes`. |
+| `-p`, `--project-type <KEY>` | `typescript:web`, `typescript:node`, or `rust:cli`. Required under `--yes`. |
 | `-c`, `--capability <KEY>` | A capability, such as `tanstack-router`. Repeatable, and takes a comma-separated list. Required under `--yes` when a choice is left to make. |
 | `--repo <URL>` | Template repository to clone. |
 | `-y`, `--yes` | Never prompt. Also spelled `--no-input`. |
@@ -113,7 +122,7 @@ manifest of skills keyed by tag (the global ones, the project type's, and each
 capability's) and runs `npx skills` for the ones your project selects, right
 after composing it. The `skills-lock.json` those installs write is part of the
 project's first commit, so a later clone restores the same set: `pnpm install`
-on a web project, `just skills-install` on a Rust one. See the skills section
+on a TypeScript project, `just skills-install` on a Rust one. See the skills section
 of [`docs/scaffolder.md`](docs/scaffolder.md).
 
 To point at a different template repository:
@@ -130,12 +139,20 @@ To point at a different template repository:
 ├── cli/                     # the Rust scaffolder (see cli/src)
 ├── templates/
 │   ├── base/files/          # what every project gets, any language
+│   ├── languages/
+│   │   └── typescript/      # tooling every TypeScript project shares
+│   ├── shared/
+│   │   └── cli/             # the CLI experience rules, Rust and TypeScript
 │   ├── project-types/
-│   │   ├── typescript-web/  # Vite + React + Mantine + its package.json
-│   │   └── rust-cli/        # cargo + clap + ratatui, no package.json
+│   │   ├── typescript-web/  # Vite + React + Mantine
+│   │   ├── typescript-node/ # Acclimate + tsx + tsc
+│   │   └── rust-cli/        # cargo + clap, no package.json
 │   └── capabilities/
 │       ├── tanstack-router/ # TanStack Router (SPA)
-│       └── tanstack-start/  # TanStack Start (SSR)
+│       ├── tanstack-start/  # TanStack Start (SSR)
+│       ├── single-package/  # one package at the root
+│       ├── monorepo/        # a pnpm workspace
+│       └── rust-tui/        # a ratatui terminal UI
 ├── skills-manifest.json     # which agent skills each tag installs
 └── docs/scaffolder.md       # architecture, and how to add a tag
 ```
