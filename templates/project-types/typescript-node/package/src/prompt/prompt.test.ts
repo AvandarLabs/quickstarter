@@ -16,7 +16,11 @@ describe("askIfMissing", () => {
 
   it("fails naming the flag when there is nobody to ask", async () => {
     await expect(
-      askIfMissing({ given: undefined, question: QUESTION, isInteractive: false }),
+      askIfMissing({
+        given: undefined,
+        question: QUESTION,
+        isInteractive: false,
+      }),
     ).rejects.toThrow(buildUnanswerableMessage(QUESTION));
   });
 });

@@ -1,9 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "import",
-    "unicorn"
-  ],
+  "plugins": ["import", "unicorn"],
   "categories": {
     "correctness": "off"
   },
@@ -32,12 +29,8 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/*.{js,jsx,ts,tsx}"
-      ],
-      "plugins": [
-        "typescript"
-      ],
+      "files": ["**/*.{js,jsx,ts,tsx}"],
+      "plugins": ["typescript"],
       "env": {
         "es2024": true,
         "node": true
@@ -128,10 +121,7 @@
         "@typescript-eslint/prefer-as-const": "error",
         "@typescript-eslint/prefer-namespace-keyword": "error",
         "@typescript-eslint/triple-slash-reference": "error",
-        "arrow-body-style": [
-          "error",
-          "always"
-        ],
+        "arrow-body-style": ["error", "always"],
         "import-x/no-duplicates": "error",
         "import-x/prefer-default-export": "off"
       }

@@ -43,8 +43,11 @@ export async function askIfMissing(options: {
   question: Readonly<Question>;
   isInteractive?: boolean;
 }): Promise<string> {
-  const { given, question, isInteractive = process.stdin.isTTY === true } =
-    options;
+  const {
+    given,
+    question,
+    isInteractive = process.stdin.isTTY === true,
+  } = options;
   if (given !== undefined && given !== "") {
     return given;
   }

@@ -8,7 +8,10 @@ import { runAction } from "../runAction.ts";
  * @param options The name to greet, and whether to shout it.
  * @returns The greeting, uppercased when shouting.
  */
-export function buildGreeting(options: { name: string; shout: boolean }): string {
+export function buildGreeting(options: {
+  name: string;
+  shout: boolean;
+}): string {
   const greeting = `Hello, ${options.name}!`;
   return options.shout ? greeting.toUpperCase() : greeting;
 }
