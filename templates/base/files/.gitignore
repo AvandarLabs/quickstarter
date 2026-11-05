@@ -2,6 +2,7 @@
 logs
 *.log
 
+{{LANGUAGE_IGNORES}}
 {{PROJECT_TYPE_IGNORES}}
 
 # Editor directories and files

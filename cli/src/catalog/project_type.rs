@@ -42,6 +42,18 @@ pub struct ProjectType {
     /// Token values this project type contributes to substitution.
     #[serde(default)]
     pub tokens: Tokens,
+    /// Shared layers under `templates/shared/` this project type is built
+    /// with, in order. A shared layer holds files that several project types
+    /// of different languages need (the CLI experience rules), which is what
+    /// neither the base layer (every project) nor a language layer (one
+    /// language) can hold.
+    #[serde(default)]
+    pub shared: Vec<String>,
+    /// Where the starter package goes when the project is a workspace, for
+    /// example `"packages"` or `"apps"`. A project type that leaves it out
+    /// cannot be laid out as a workspace.
+    #[serde(default)]
+    pub packages_dir: Option<String>,
     /// Directory name under `templates/project-types/`, for example
     /// `"rust-cli"`. It is filled in from the directory the declaration was
     /// read from rather than declared, because a key carries a `:` that a

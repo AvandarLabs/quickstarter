@@ -16,9 +16,9 @@
     ".codex/**",
     ".cursor/**",
     ".opencode/**",
-    ".tanstack/**",
-    "dist/**",
-    "node_modules/**",
-    "src/routeTree.gen.ts"
+    "**/.tanstack/**",
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/routeTree.gen.ts"
   ]
 }

@@ -86,6 +86,7 @@ fn capability_defining(key: &str, tokens: &[&str]) -> Capability {
             .iter()
             .map(|token| ((*token).to_string(), "value".to_string()))
             .collect(),
+        workspace: false,
         slug: key.to_string(),
     }
 }
@@ -100,6 +101,8 @@ fn project_type_named(key: &str, language: &str) -> ProjectType {
         language: language.to_string(),
         order: 0,
         tokens: Default::default(),
+        shared: Vec::new(),
+        packages_dir: None,
         slug: key.replace(':', "-"),
     }
 }

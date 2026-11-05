@@ -17,6 +17,8 @@ pub fn project_type(key: &str, language: &str) -> ProjectType {
         language: language.to_string(),
         order: 0,
         tokens: Tokens::new(),
+        shared: Vec::new(),
+        packages_dir: None,
         slug: key.replace(':', "-"),
     }
 }
@@ -33,6 +35,7 @@ pub fn capability(key: &str) -> Capability {
         languages: Vec::new(),
         conflicts_with: Vec::new(),
         tokens: Tokens::new(),
+        workspace: false,
         slug: key.to_string(),
     }
 }

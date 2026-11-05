@@ -1,0 +1,11 @@
+{
+  "comment": "Tokens every TypeScript project type shares. A project type's own token of the same name wins.",
+  "tokens": {
+    "LANGUAGE_RULES": "- [See our TypeScript rules](docs/rules/typescript.md)\n- [See our TypeScript backend rules](docs/rules/typescript-backend.md)",
+    "LANGUAGE_IGNORES": "# Node\nnpm-debug.log*\nyarn-debug.log*\npnpm-debug.log*\n\nnode_modules\ndist\n*.local\n*.tsbuildinfo\n",
+    "SKILLS_LIST_COMMAND": "pnpm skills",
+    "SKILLS_INSTALL_COMMAND": "pnpm skills:install",
+    "SKILLS_UPDATE_COMMAND": "pnpm skills:update",
+    "SKILLS_RESTORE_NOTE": "A fresh clone needs nothing extra: `pnpm install` restores the locked skills."
+  }
+}

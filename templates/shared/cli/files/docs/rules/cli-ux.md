@@ -3,6 +3,10 @@
 This is a tool people type at, and a tool agents script. Both are first-class,
 and the rules below are what keeps them from pulling the design apart.
 
+These rules hold whatever language the tool is written in. Where each one lives
+in this project's code (the prompt module, the theme module, the argument
+parser) is in the language-specific CLI rules linked from `AGENTS.md`.
+
 ## Stdout is data, stderr is the conversation
 
 Stdout carries only intentional output: the answer the command was asked for,
@@ -23,10 +27,11 @@ hand-aligned table where a machine expected a value.
   terminal (a pipe, a CI job, an agent), fail with a message that names the
   flag that would have answered the question.
 
-Both paths come from one place: `src/prompt.rs`. Describe the missing value as
-a `Question` (what it is, the flag that answers it, the choices if there is a
-fixed set) and call `prompt::ask`. A command that reads from stdin itself is a
-command that will eventually hang on a pipe.
+Both paths come from one place: the project's prompt module. A command
+describes the missing value (what it is, the flag that answers it, the choices
+if there is a fixed set) and hands it to that module, which decides whether to
+ask or to fail. A command that reads from stdin itself is a command that will
+eventually hang on a pipe.
 
 A value that a person would otherwise pass every day belongs in the
 configuration file as well, so the order is: the flag, then the configuration,
@@ -47,13 +52,20 @@ log dump.
 
 Every color decision names a role, never an escape code: `heading`, `accent`,
 `value`, `muted`, `success`, `warning`, `error`, `info`, `prompt`. They live in
-`src/theme.rs`, and that is the only file allowed to know what a role looks
-like. Style by meaning (a failure is `error`, a command name is `accent`, a
+the project's theme module, and that is the only file allowed to know what a
+role looks like. Style by meaning (a failure is `error`, a command name is `accent`, a
 hint is `muted`), and be sparing: color guides the eye, it does not paint
 everything.
 
 Terminals do not reliably report whether they are light or dark, so the palette
 assumes **dark** and uses the bright half of the ANSI palette. A dark
-foreground on a dark background is unreadable, and a test in `src/theme.rs`
+foreground on a dark background is unreadable, and a test in the theme module
 fails if a tone drifts out of that range. Color is emitted only when stderr is
 a terminal and `NO_COLOR` is unset, so piped output is always plain text.
+
+## Exit codes are part of the interface
+
+Exit `0` only when the command did what it was asked. Any failure exits
+non-zero, after printing what went wrong and, when there is one, the command
+or flag that fixes it. Scripts and agents branch on the exit code before they
+read a word of the output.

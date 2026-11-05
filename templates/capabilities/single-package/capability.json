@@ -1,0 +1,13 @@
+{
+  "key": "single-package",
+  "name": "Single package layout",
+  "description": "One package at the repository root.",
+  "order": 0,
+  "projectTypes": [
+    "typescript:web",
+    "typescript:node"
+  ],
+  "conflictsWith": [
+    "monorepo"
+  ]
+}

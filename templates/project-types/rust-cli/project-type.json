@@ -3,11 +3,11 @@
   "name": "Rust CLI",
   "description": "A standalone Rust command-line tool: cargo, clap, anyhow, a TOML config file, just.",
   "language": "rust",
-  "order": 2,
+  "order": 3,
   "tokens": {
     "STACK_SUMMARY": "- This project is a command-line tool written in Rust (edition 2024) and built\n  with cargo. There is no web server and no browser: the interface is the\n  terminal.\n- The command-line surface is **clap** (derive), the settings are a **serde**\n  struct stored as **TOML**, and failures travel as **anyhow** errors carrying\n  the context that produced them.\n- `src/main.rs` is deliberately thin. It parses arguments and hands them to the\n  library in `src/`, so every decision is reachable from a test without\n  spawning a process. Read [`docs/architecture.md`](docs/architecture.md)\n  before adding a module.\n- Every action is reachable with flags alone. A value left out on a terminal is\n  asked for through `src/prompt.rs`, never demanded through a prompt an agent\n  cannot answer.\n- Tasks live in the `justfile` (`just --list`). Every recipe is a single\n  command you could type by hand, so `just` is a convenience and never a\n  dependency.",
     "STACK_DESCRIPTION": "A command-line tool written in Rust (edition 2024). clap declares the\ncommand-line surface, a serde struct stored as TOML holds the settings, and\nanyhow carries errors with the context that produced them. Tasks run through\n`just`, and `./install.sh` builds a release binary and installs it on your\nPATH.",
-    "PROJECT_TYPE_RULES": "- [`docs/rules/rust.md`](docs/rules/rust.md): how Rust is written here. No\n  `unsafe`, clippy clean with pedantic and nursery on, decisions in pure\n  functions, one module per file.\n- [`docs/rules/cli-ux.md`](docs/rules/cli-ux.md): how the tool talks. Stdout is\n  data and stderr is the conversation, every action is scriptable, every value\n  a person omits is asked for, every color is semantic.",
+    "PROJECT_TYPE_RULES": "- [`docs/rules/rust.md`](docs/rules/rust.md): how Rust is written here. No\n  `unsafe`, clippy clean with pedantic and nursery on, decisions in pure\n  functions, one module per file.\n- [`docs/rules/cli-ux.md`](docs/rules/cli-ux.md): how the tool talks, whatever\n  it is written in. Stdout is data and stderr is the conversation, every action\n  is scriptable, every value a person omits is asked for, every color is\n  semantic.\n- [`docs/rules/cli-rust.md`](docs/rules/cli-rust.md): where those rules live in\n  this Rust code: `src/prompt.rs` for questions, `src/theme.rs` for color.",
     "BUILD_TEST_BLOCK": "A Rust toolchain is the only prerequisite ([rustup.rs](https://rustup.rs)).\n`just` is optional (`cargo install just`): every recipe is one command you can\nalso type by hand.\n\n```sh\n# run it (with no subcommand it prints its help)\ncargo run -- --help\ncargo run -- greet --name Ada                 # just run greet --name Ada\ncargo run -- config show                      # just run config show\n\n# the full test suite: the inline unit tests plus tests/\ncargo test                                    # just test\n\n# lint clean (clippy pedantic + nursery are on, warnings are errors)\ncargo clippy --all-targets -- -D warnings     # just lint\n\n# format\ncargo fmt                                     # just fmt\n\n# everything that has to pass before a change lands\njust check\n\n# install the binary at $BIN_DIR/<name> (default ~/.local/bin)\n./install.sh                                  # just install\n```",
     "PROJECT_TYPE_IGNORES": "# Cargo build output\n/target\n**/*.rs.bk",
     "SKILLS_LIST_COMMAND": "npx skills list",
@@ -18,6 +18,12 @@
     "EXTRA_MODULES": "",
     "EXTRA_SUBCOMMANDS": "",
     "EXTRA_DISPATCH": "",
-    "EXTRA_RULES": ""
-  }
+    "EXTRA_RULES": "",
+    "LANGUAGE_RULES": "",
+    "LANGUAGE_IGNORES": "",
+    "LAYOUT_RULES": ""
+  },
+  "shared": [
+    "cli"
+  ]
 }

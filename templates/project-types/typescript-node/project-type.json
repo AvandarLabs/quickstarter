@@ -1,0 +1,21 @@
+{
+  "key": "typescript:node",
+  "name": "TypeScript Node CLI",
+  "description": "A Node.js command-line tool in TypeScript: Acclimate, tsx, tsc, oxlint, oxfmt, and vitest.",
+  "language": "typescript",
+  "order": 2,
+  "shared": [
+    "cli"
+  ],
+  "packagesDir": "packages",
+  "tokens": {
+    "STACK_SUMMARY": "- This project is a Node.js command-line tool written in TypeScript (ESM). There\n  is no browser: the interface is the terminal.\n- The command-line surface is **Acclimate** (`@avandar/acclimate`). Each\n  command is its own Acclimate CLI, and `src/main.ts` composes them.\n- The source is written so Node could run it directly: relative imports carry\n  their `.ts` extension and only erasable TypeScript syntax is allowed.\n  `pnpm build` compiles `src/` to `dist/` with `tsc`, rewriting those\n  extensions, and the package's `bin` runs `dist/main.js`.\n- Every action is reachable with flags alone. A value left out on a terminal is\n  asked for through `src/prompt/prompt.ts`, never demanded through a prompt an\n  agent cannot answer.",
+    "STACK_DESCRIPTION": "A command-line tool written in TypeScript for Node.js. Acclimate declares the\ncommand-line surface, `tsx` runs the source while you develop, and `tsc`\ncompiles it to `dist/` for the installed command. oxlint, oxfmt, and vitest\nkeep it clean.",
+    "PROJECT_TYPE_RULES": "- [See our Node.js rules](docs/rules/node.md)\n- [`docs/rules/cli-ux.md`](docs/rules/cli-ux.md): how the tool talks, whatever\n  it is written in. Stdout is data and stderr is the conversation, every action\n  is scriptable, every value a person omits is asked for, every color is\n  semantic.\n- [`docs/rules/cli-typescript.md`](docs/rules/cli-typescript.md): where those\n  rules live in this TypeScript code: Acclimate for arguments,\n  `src/prompt/prompt.ts` for questions, `src/theme/theme.ts` for color.",
+    "BUILD_TEST_BLOCK": "Node.js 22 or newer and pnpm are the prerequisites.\n\n```sh\npnpm install            # install dependencies, plus any missing agent skill\npnpm dev --help         # run the CLI from source with tsx\npnpm dev greet Ada      # run one command from source\npnpm build              # compile src/ to dist/ with tsc\npnpm start --help       # run the compiled CLI\npnpm type-check         # run the TypeScript compiler without emitting\npnpm test               # run the test suite with vitest\npnpm lint               # lint with oxlint\npnpm format             # format with oxfmt\npnpm check              # format check, lint, build, type-check, and test: run before pushing\n```",
+    "PROJECT_TYPE_IGNORES": "",
+    "NEXT_STEPS": "pnpm install\npnpm dev --help",
+    "EXTRA_RULES": "",
+    "LAYOUT_RULES": ""
+  }
+}

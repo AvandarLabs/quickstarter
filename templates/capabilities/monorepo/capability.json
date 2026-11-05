@@ -1,0 +1,17 @@
+{
+  "key": "monorepo",
+  "name": "Monorepo layout (pnpm workspace)",
+  "description": "A pnpm workspace: shared tooling at the root, the starter package under apps/ or packages/.",
+  "order": 0,
+  "projectTypes": [
+    "typescript:web",
+    "typescript:node"
+  ],
+  "conflictsWith": [
+    "single-package"
+  ],
+  "workspace": true,
+  "tokens": {
+    "LAYOUT_RULES": "- [`docs/rules/monorepo.md`](docs/rules/monorepo.md): how this pnpm workspace is\n  laid out. Tooling lives at the root, every app and library is its own\n  package, and packages depend on each other through `workspace:*`."
+  }
+}

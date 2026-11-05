@@ -57,8 +57,6 @@
   }
   ```
 
-- Always name a React component's props just `Props`. Do not name props after
-  the component, such as `MyComponentProps`.
 - Naming exceptions:
   - "E2E" should always stay fully uppercased or fully lowercased
     Examples: `e2eCreds` or `MyE2ETest`
@@ -93,10 +91,6 @@
     return something();
   }
   ```
-
-  **THIS RULE DOES NOT APPLY TO PROPS**
-  A React component's props should always be its own `type Props` even if it
-  has only one property.
 
 - If an object has >= 4 properties, extract to its own type for readability.
   Example:
@@ -374,67 +368,7 @@ type AuditLogEntry = Readonly<{
 }>;
 ```
 
-## React Code Style
+## Validation
 
-- **One component per file.**
-- Split up components into logical sub-components. Avoid monolithic components.
-- Use our internal UI library (if one exists) or Mantine components.
-- Do not build new core UI elements from scratch unless specifically asked to.
-- Define functional components with the function keyword instead of arrow
-  functions. Example:
-
-  ```ts
-  // Bad:
-  const MyComponent = () => {};
-
-  // Good:
-  function MyComponent() {}
-  ```
-
-- Use ternaries for conditional rendering instead of short-circuited
-  evaluations. For example:
-
-  ```ts
-  // Bad:
-  <div>{someCondition && <MyComponent />}</div>
-
-  // Good:
-  <div>{someCondition ? <MyComponent /> : null}</div>
-  ```
-
-## Data Fetching
-
-- Use Zod for validation
-- In React, use TanStack Query (`@tanstack/react-query`). If the project
-  provides `useQuery` and `useMutation` wrappers, use those instead of
-  importing from `@tanstack/react-query` directly.
-
-## Icons
-
-- Use `@tabler/icons-react`
-
-## Library-specific usage
-
-### React-query
-
-- If the project provides `useQuery` and `useMutation` wrappers, use those
-  instead of importing from `@tanstack/react-query` directly.
-- When using `useMutation` (or any hooks that wrap it), call the non-async mutate
-  function and set necessary `onSuccess` and `onError` handlers at the hook level.
-  Do not call `mutateFunc.async()` unless strictly necessary, which is rare.
-
-### Mantine
-
-- Before using any Mantine component, check if the project has a wrapper (for
-  example under `src/lib/ui`) that you can use instead.
-- If the project provides a `useForm` wrapper, use it instead of Mantine's
-  `useForm` directly.
-- When using `useForm`, always set a `key={form.key('fieldId')}` prop
-  to each input component even if they are not in an array.
-
-### Supabase-js
-
-- Use `.throwOnError()` whenever possible instead of relying on destructuring
-  the `{ error }` and then checking it in an `if`.
-- Parameters that accept a Supabase admin client should always be named
-  `supabaseAdminClient` instead of just `admin` or `adminClient`.
+- Use Zod to validate data that crosses a trust boundary: user input, files,
+  environment variables, network responses, and anything parsed from JSON.

@@ -30,6 +30,7 @@
   ],
   "global": [
     "AvandarLabs/avandar/agent-skills/public-skills/skills/avandar-code-review",
+    "AvandarLabs/avandar/agent-skills/public-skills/skills/diff-review",
     "jpsyx/agent-skills/skills/repo-product-manager",
     "mcollina/skills/skills/documentation",
     "obra/superpowers/skills/brainstorming",
@@ -57,6 +58,10 @@
       "mantinedev/skills/skills/mantine-custom-components",
       "mcollina/skills/skills/typescript-magician"
     ],
+    "typescript:node": [
+      "mcollina/skills/skills/node",
+      "mcollina/skills/skills/typescript-magician"
+    ],
     "rust:cli": [
       "actionbook/rust-skills/skills/coding-guidelines",
       "actionbook/rust-skills/skills/domain-cli",
@@ -78,6 +83,8 @@
     "rust-tui": [
       "blacktop/dotfiles/ai/skills/ratatui-tui",
       "hyperb1iss/hyperskills/skills/tui-design"
-    ]
+    ],
+    "single-package": [],
+    "monorepo": []
   }
 }

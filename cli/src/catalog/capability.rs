@@ -49,6 +49,11 @@ pub struct Capability {
     /// the project type's tokens of the same name.
     #[serde(default)]
     pub tokens: Tokens,
+    /// Whether choosing this capability lays the project out as a workspace:
+    /// the repository root keeps the shared tooling, and the starter package
+    /// moves under the project type's `packagesDir`.
+    #[serde(default)]
+    pub workspace: bool,
     /// Directory name under `templates/capabilities/`. It matches the key
     /// today, but it is read from the directory rather than assumed so a
     /// capability is free to be filed under any name.
