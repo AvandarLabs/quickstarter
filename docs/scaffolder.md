@@ -329,7 +329,18 @@ The binary is a thin client (`cli/src/app.rs`):
 
 1. Check `git` is available, and reject an incomplete `--yes` command. Both
    happen before anything is asked, created, or fetched.
-2. Resolve the project name and location; resolve and reject an existing target.
+2. Resolve the project name and location; resolve and reject an existing target
+   (`destination.rs`). A location whose last component is the project name is
+   the project directory itself rather than its parent, so `--dir
+   ~/src/my-app --name my-app` builds into `~/src/my-app`, not
+   `~/src/my-app/my-app`; that directory may already exist if it is empty
+   (a `.DS_Store` aside), and a failed run empties it rather than deleting it.
+   Then resolve the git plan (`cli/resolve/git.rs`): whether to make a git
+   repository (yes by default), and the GitHub owner to create it under. The
+   owner comes from `gh` (`github.rs`): it is asked as a list (personal account
+   first) only when the account has organizations, defaults to the personal
+   account when it has none, and is skipped when `gh` is missing or not logged
+   in. Under `--yes`, GitHub is used only when `--github-owner` is passed.
 3. Clone the template repo shallowly into a temp dir (`template/fetch.rs`).
    Clone failures are classified as offline, access/config, or generic.
 4. Discover the catalog from the clone (`catalog/`): every `project-type.json`
@@ -357,7 +368,11 @@ The binary is a thin client (`cli/src/app.rs`):
    This is best-effort too: if git init or the commit fails (for example, no
    configured identity), the run prints a warning and keeps the project rather
    than discarding it. A generic fallback identity is used for the commit only
-   when the user has none configured.
+   when the user has none configured. Skipped entirely under `--no-git`. When
+   the git plan names an owner, `gh repo create <owner>/<name> --private
+   --source . --remote origin --push` then publishes it; the name is the
+   project name with any character GitHub rejects turned into `-`. A failure
+   there is a warning that prints the command to run by hand.
 10. Print what was built (the project type's name plus each capability's) and
     the next steps that project type declares. The temp clone is deleted when
     the run ends, so the user only ever sees the finished project.

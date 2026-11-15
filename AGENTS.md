@@ -68,7 +68,14 @@ Every answer has a flag and every flag is optional: what the user omits is
 asked for. `--yes` turns the questions off, making the answers with no default
 (`--name`, `--project-type`) required and turning an unmade required capability
 choice into an error. `-c, --capability` repeats and also takes a
-comma-separated list. Keep those three pieces in step when you add an answer:
+comma-separated list. The git answers follow the same pattern: `--git` /
+`--no-git` (default yes), and `--github-owner` / `--no-github`, resolved in
+`cli/src/cli/resolve/git.rs`. The owner question is asked only when `gh` is
+logged in and the account has an organization; `--yes` never creates a GitHub
+repository unless `--github-owner` names where, and the tests isolate `gh`
+(`cli/tests/support/cli_sandbox.rs`) so they cannot reach a real account. A
+`--dir` already ending in the project name is the project directory, not its
+parent (`cli/src/destination.rs`). Keep those three pieces in step when you add an answer:
 the flag in `cli/src/cli/args.rs`, the resolution in `cli/src/cli/resolve.rs`,
 and the question in `cli/src/cli/prompts.rs`. An answer with a fixed set of
 choices gets a `Select` (a `MultiSelect` when several may be ticked), never

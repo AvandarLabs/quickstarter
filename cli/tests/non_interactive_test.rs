@@ -5,43 +5,27 @@
 //! network, so this exercises argument parsing, resolution, fetching, and
 //! composition exactly as a user's run does.
 
+#[path = "support/cli_sandbox.rs"]
+mod cli_sandbox;
 #[path = "support/fixture_templates.rs"]
 mod fixture_templates;
 #[path = "support/git_fixture.rs"]
 mod git_fixture;
 
-use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::path::Path;
+use std::process::Output;
 
+use cli_sandbox::{Sandbox, stderr, stdout};
 use fixture_templates::{
     ROUTER_CAPABILITY, RUST_PROJECT_TYPE, START_CAPABILITY, TUI_CAPABILITY, WEB_PROJECT_TYPE,
 };
 
-/// A temp directory holding the cloneable template fixture and the target dir.
-struct Sandbox {
-    _temp: tempfile::TempDir,
-    template_repo: PathBuf,
-    target_dir: PathBuf,
-}
-
 fn sandbox() -> Sandbox {
-    let temp = tempfile::tempdir().unwrap();
-    let template_repo = temp.path().join("template-repo");
-    fixture_templates::write(&template_repo);
-    git_fixture::commit_all(&template_repo);
-
-    let target_dir = temp.path().join("target");
-    std::fs::create_dir_all(&target_dir).unwrap();
-
-    Sandbox { _temp: temp, template_repo, target_dir }
+    Sandbox::new()
 }
 
 fn run_cli(sandbox: &Sandbox, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_quickstarter"))
-        .args(args)
-        .args(["--repo", sandbox.template_repo.to_str().unwrap()])
-        .output()
-        .unwrap()
+    sandbox.run(args)
 }
 
 /// A complete `--yes` command for the given tags, which is what every test
@@ -61,14 +45,6 @@ fn build(sandbox: &Sandbox, project_type: &str, capabilities: &[&str]) -> Output
         args.push(capability);
     }
     run_cli(sandbox, &args)
-}
-
-fn stderr(output: &Output) -> String {
-    String::from_utf8_lossy(&output.stderr).to_string()
-}
-
-fn stdout(output: &Output) -> String {
-    String::from_utf8_lossy(&output.stdout).to_string()
 }
 
 #[test]

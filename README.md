@@ -58,15 +58,26 @@ It asks for whatever you did not pass on the command line:
 
 1. **Project name** (`--name`, required).
 2. **Where to create it** (`--dir`, defaults to the current directory).
-3. **Which project type** (`--project-type`): TypeScript web app, TypeScript
+3. **Make it a git repository?** (`--git` / `--no-git`, defaults to yes).
+4. **Which GitHub account owns it** (`--github-owner`): asked only when `gh`
+   is logged in and you belong to an organization. With no organization, the
+   repository goes under your personal account without asking. Without `gh`
+   (or `gh` not logged in), the project is only a local repository.
+5. **Which project type** (`--project-type`): TypeScript web app, TypeScript
    Node CLI, or Rust CLI.
-4. **Which capabilities** (`--capability`): one question per set of mutually
+6. **Which capabilities** (`--capability`): one question per set of mutually
    exclusive ones, so a web project is asked which TanStack it wants and every
    TypeScript project which layout. A Rust CLI is offered its optional extras.
 
 Every list is arrow-key (or `j`/`k`) selectable. Then it clones the latest
 templates, composes your project, and writes only the finished files to
-`<dir>/<name>`.
+`<dir>/<name>`. A `--dir` that already ends in the project's name is used as
+the project directory rather than nested (`--dir ~/src/my-app --name my-app`
+builds into `~/src/my-app`, which may already exist if it is empty).
+
+A git repository starts on `main` with one initial commit. When an owner is
+chosen, it is also created on GitHub as a **private** repository with the
+project's name, set as `origin`, and pushed.
 
 ### Passing answers up front
 
@@ -95,6 +106,9 @@ Every question has a flag, so you can answer some, all, or none of them:
 | `-d`, `--dir <DIR>` | Where to create it. Defaults to the current directory. |
 | `-p`, `--project-type <KEY>` | `typescript:web`, `typescript:node`, or `rust:cli`. Required under `--yes`. |
 | `-c`, `--capability <KEY>` | A capability, such as `tanstack-router`. Repeatable, and takes a comma-separated list. Required under `--yes` when a choice is left to make. |
+| `--git`, `--no-git` | Make it a git repository, or don't. Defaults to yes. |
+| `--github-owner <OWNER>` | Create the repository on GitHub under this account or organization. Needs `gh` logged in. Under `--yes`, nothing is created on GitHub without it. |
+| `--no-github` | Keep the git repository local. |
 | `--repo <URL>` | Template repository to clone. |
 | `-y`, `--yes` | Never prompt. Also spelled `--no-input`. |
 

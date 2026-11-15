@@ -31,6 +31,8 @@ pub mod app;
 pub mod catalog;
 pub mod cli;
 pub mod compose;
+pub mod destination;
 pub mod git_init;
+pub mod github;
 pub mod skills;
 pub mod template;

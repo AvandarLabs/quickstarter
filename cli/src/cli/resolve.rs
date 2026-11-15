@@ -11,6 +11,10 @@ use crate::catalog::{
 };
 use crate::cli::prompts;
 
+mod git;
+
+pub use git::{GitFlags, GitPlan};
+
 /// Where the project is created when no location is passed or given.
 const DEFAULT_LOCATION: &str = ".";
 

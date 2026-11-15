@@ -1,13 +1,15 @@
 //! End-to-end orchestration of a scaffolding run.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use anyhow::{Context, Result, bail};
+use anyhow::Result;
 
 use crate::catalog::{self, ProjectType, Selection};
-use crate::cli::{Args, Resolver};
+use crate::cli::{Args, GitFlags, GitPlan, Resolver};
 use crate::compose::{self, ComposePlan, TEMPLATES_DIR_NAME};
+use crate::destination::Destination;
 use crate::git_init;
+use crate::github;
 use crate::skills::commands;
 use crate::skills::install::{self, InstallOutcome, ProcessRunner};
 use crate::template::{self, ensure_git_available};
@@ -34,10 +36,8 @@ pub fn run(args: &Args) -> Result<()> {
 
     // Resolve and validate the destination before any network work so an
     // existing directory fails immediately.
-    let dest = resolve_dest(&location, &project_name)?;
-    if dest.exists() {
-        bail!("{} already exists. Choose a different name or location.", dest.display());
-    }
+    let dest = Destination::resolve(&location, &project_name)?;
+    let git_plan = resolver.git_plan(&git_flags(args), github::detect)?;
 
     println!("Fetching the latest template from {}...", args.repo);
     let checkout = template::fetch::clone(&args.repo)?;
@@ -53,10 +53,19 @@ pub fn run(args: &Args) -> Result<()> {
     let specs = select_skill_specs(checkout.path(), &selection);
     build_project(checkout.path(), &selection, &project_name, &specs, &dest)?;
 
-    install_agent_skills(&specs, &dest);
-    init_git_repository(&dest);
-    report_success(&project_name, &dest, &selection);
+    install_agent_skills(&specs, &dest.path);
+    let repo_url = set_up_git(&git_plan, &dest.path, &project_name);
+    report_success(&project_name, &dest.path, &selection, repo_url.as_deref());
     Ok(())
+}
+
+/// The git flags the user passed.
+fn git_flags(args: &Args) -> GitFlags<'_> {
+    GitFlags {
+        answer: args.git_answer(),
+        owner: args.github_owner.as_deref(),
+        no_github: args.no_github,
+    }
 }
 
 /// Composes the selected layers into `dest`, leaving no half-built directory
@@ -66,7 +75,7 @@ fn build_project(
     selection: &Selection,
     project_name: &str,
     specs: &[String],
-    dest: &Path,
+    dest: &Destination,
 ) -> Result<()> {
     let package_name = to_package_name(project_name);
     let plan = ComposePlan {
@@ -77,9 +86,7 @@ fn build_project(
         package_name: &package_name,
         extra_tokens: skill_tokens(specs),
     };
-    compose::compose(&plan, dest).inspect_err(|_| {
-        std::fs::remove_dir_all(dest).ok();
-    })
+    compose::compose(&plan, &dest.path).inspect_err(|_| dest.discard())
 }
 
 /// The skills the selected tags name.
@@ -146,10 +153,16 @@ fn report_failed_skills(outcome: &InstallOutcome, dest: &Path) {
     }
 }
 
-/// Turns the new project into a git repository. Best-effort: a git failure (for
-/// example, git not being fully configured) must not discard the project the
-/// user just successfully created.
-fn init_git_repository(dest: &Path) {
+/// Turns the new project into a git repository and, when the plan names an
+/// owner, creates it on GitHub. Returns the GitHub URL when there is one.
+///
+/// Best-effort: a git or GitHub failure (for example, git not being fully
+/// configured) must not discard the project the user just successfully
+/// created, so it is reported with what to run by hand.
+fn set_up_git(plan: &GitPlan, dest: &Path, project_name: &str) -> Option<String> {
+    if !plan.init {
+        return None;
+    }
     if let Err(error) = git_init::init_and_commit(dest) {
         eprintln!(
             "Warning: could not initialize a git repository in {}: {error:#}\n\
@@ -157,6 +170,27 @@ fn init_git_repository(dest: &Path) {
              version control.",
             dest.display()
         );
+        return None;
+    }
+    let owner = plan.github_owner.as_deref()?;
+    create_github_repo(dest, owner, &github::repo_name(project_name))
+}
+
+/// Creates the GitHub repository, reporting the command to run by hand when
+/// that fails.
+fn create_github_repo(dest: &Path, owner: &str, name: &str) -> Option<String> {
+    println!("\nCreating the GitHub repository {owner}/{name}...");
+    match github::create_repo(dest, owner, name) {
+        Ok(url) => Some(url),
+        Err(error) => {
+            eprintln!(
+                "Warning: {error:#}\nThe project is a local git repository; run this in {} \
+                 to publish it:\n  {}",
+                dest.display(),
+                github::create_command(owner, name)
+            );
+            None
+        }
     }
 }
 
@@ -182,30 +216,17 @@ pub fn to_package_name(display_name: &str) -> String {
     }
 }
 
-/// Resolves the destination directory from the location and project name,
-/// expanding a leading `~` to the home directory.
-fn resolve_dest(location: &str, project_name: &str) -> Result<PathBuf> {
-    let base = if location.is_empty() || location == "." {
-        std::env::current_dir().context("reading the current directory")?
-    } else if let Some(rest) = location.strip_prefix("~/") {
-        home_dir()?.join(rest)
-    } else if location == "~" {
-        home_dir()?
-    } else {
-        PathBuf::from(location)
-    };
-    Ok(base.join(project_name))
-}
-
-fn home_dir() -> Result<PathBuf> {
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .context("HOME is not set, so '~' cannot be expanded")
-}
-
 /// Reports what was built and how to run it.
-fn report_success(project_name: &str, dest: &Path, selection: &Selection) {
+fn report_success(
+    project_name: &str,
+    dest: &Path,
+    selection: &Selection,
+    repo_url: Option<&str>,
+) {
     println!("\nCreated {project_name} ({}) at {}", built_with(selection), dest.display());
+    if let Some(url) = repo_url {
+        println!("GitHub repository: {url}");
+    }
     println!("\nNext steps:");
     println!("  cd {}", dest.display());
     for line in next_steps(selection.project_type).lines() {
@@ -253,12 +274,6 @@ mod tests {
     #[test]
     fn package_name_falls_back_when_empty() {
         assert_eq!(to_package_name("!!!"), "app");
-    }
-
-    #[test]
-    fn resolve_dest_joins_name_onto_location() {
-        let dest = resolve_dest("/tmp/projects", "my-app").unwrap();
-        assert_eq!(dest, PathBuf::from("/tmp/projects/my-app"));
     }
 
     #[test]

@@ -6,4 +6,4 @@ pub mod prompts;
 pub mod resolve;
 
 pub use args::Args;
-pub use resolve::Resolver;
+pub use resolve::{GitFlags, GitPlan, Resolver};

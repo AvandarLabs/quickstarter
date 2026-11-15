@@ -3,13 +3,15 @@
 //! Every enum-shaped answer is a list, never free text: the project type is a
 //! `Select`, each set of capabilities that exclude one another is a `Select`
 //! of its own, and whatever is left over is a `MultiSelect`. A user therefore
-//! cannot type a combination the catalog would reject.
+//! cannot type a combination the catalog would reject. A yes-or-no question is
+//! a `Confirm`.
 
 use anyhow::{Context, Result};
 use dialoguer::theme::ColorfulTheme;
-use dialoguer::{Input, MultiSelect, Select};
+use dialoguer::{Confirm, Input, MultiSelect, Select};
 
 use crate::catalog::{Capability, ChoiceGroup, ProjectType, groups};
+use crate::github::Account;
 
 /// Asks for the new project's name. There is no default: a name is required.
 /// The name may not be empty or contain a path separator.
@@ -95,6 +97,40 @@ fn choose_any(project_type: &ProjectType, optional: &[&Capability]) -> Result<Ve
     Ok(selected.into_iter().map(|index| optional[index].key.clone()).collect())
 }
 
+/// Asks whether to make the project a git repository, defaulting to yes.
+pub fn confirm_git() -> Result<bool> {
+    Confirm::with_theme(&ColorfulTheme::default())
+        .with_prompt("Make it a git repository?")
+        .default(true)
+        .interact()
+        .context("reading whether to make a git repository")
+}
+
+/// Asks which GitHub owner to create the repository under, the personal
+/// account first and preselected, and returns the owner's login.
+pub fn select_github_owner(account: &Account) -> Result<String> {
+    let owners = account.owners();
+    let labels: Vec<String> = owners.iter().map(|owner| owner_label(account, owner)).collect();
+
+    let selection = Select::with_theme(&ColorfulTheme::default())
+        .with_prompt("Which GitHub account should own the repository?")
+        .items(&labels)
+        .default(0)
+        .interact()
+        .context("reading the GitHub owner selection")?;
+
+    Ok(owners[selection].to_string())
+}
+
+/// How one owner is shown in the list: the personal account is marked as such.
+fn owner_label(account: &Account, owner: &str) -> String {
+    if owner == account.login {
+        format!("{owner} (personal account)")
+    } else {
+        owner.to_string()
+    }
+}
+
 /// Validates a project name for use as both a directory name and the basis of
 /// a package name. Shared with [`crate::cli::resolve`] so a name passed as
 /// `--name` is held to exactly the same rules as a typed one.
@@ -166,6 +202,13 @@ mod tests {
     #[test]
     fn accepts_reasonable_names() {
         assert!(validate_project_name("my-new-project").is_ok());
+    }
+
+    #[test]
+    fn the_personal_account_is_marked_in_the_owner_list() {
+        let account = Account { login: "jpsyx".to_string(), orgs: vec!["AvandarLabs".to_string()] };
+        assert_eq!(owner_label(&account, "jpsyx"), "jpsyx (personal account)");
+        assert_eq!(owner_label(&account, "AvandarLabs"), "AvandarLabs");
     }
 
     #[test]
