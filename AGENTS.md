@@ -175,6 +175,43 @@ Implement with red/green TDD by default. The pure logic (merge, tokens,
 overlay, catalog) is unit-tested inline; `cli/tests/` composes the **real**
 templates end-to-end. Run `cargo test` and `cargo clippy` before finishing.
 
+## Finishing a plan
+
+- **Run `/avandar-code-review` after implementing any plan (and before
+  `/diff-review`):** Once the plan is implemented and checks pass, resolve any
+  remaining loose ends, then run `/avandar-code-review` at the end of
+  implementing any plan, not only milestones. Fix every violation, re-verify
+  the checks, and **commit the changes from the review**.
+- **Run the full `/diff-review` and save the walkthrough in
+  `docs/code-walkthroughs/`:** After `/avandar-code-review` has finished, all
+  loose ends are tied up, and the review fixes are committed, run the full
+  `/diff-review` skill against the branch's base comparison so every set of
+  changes gets a code walkthrough. Copy the walkthrough Markdown it produces
+  (and any assets it references) to `docs/code-walkthroughs/`, named with a
+  date prefix and a short title naming the milestone and plan:
+  `docs/code-walkthroughs/{YYYY-MM-DD}_<milestone>-<plan-slug>.md` (for
+  example `docs/code-walkthroughs/2026-11-20_m0-test-rig.md`), or
+  `{YYYY-MM-DD}_<plan-slug>.md` when the plan has no milestone. Do not commit
+  walkthrough PDFs.
+- **End every phase of work with the status checklist:** At the end of each
+  phase (spec, plan, implementation, loose-end cleanup, code review, or
+  walkthrough), show this checklist with `✅` for finished items and `❌` for
+  unfinished ones. Keep the last item `❌` until **every** earlier item is `✅`,
+  and only then switch it to `👍`. A `👍` on the last item means the branch is
+  ready for full-branch review and nothing else is pending:
+  - `✅` / `❌` Spec written
+  - `✅` / `❌` Plan written
+  - `✅` / `❌` Full plan implemented
+  - `✅` / `❌` Resolved loose ends (open questions answered, straggling tasks
+    done)
+  - `✅` / `❌` Finished avandar code review
+  - `✅` / `❌` Produced code walkthrough
+  - `❌` (`👍` once all six above are `✅`) Ready for full-branch review,
+    awaiting approval
+- **Wait for approval:** Do not consider the branch ready for
+  full-branch review until the walkthrough exists, and wait for approval
+  before merging.
+
 ## Keeping docs current
 
 When you add or change a project type, a capability, a composition technique,
