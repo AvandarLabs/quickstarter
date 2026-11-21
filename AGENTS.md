@@ -177,40 +177,38 @@ templates end-to-end. Run `cargo test` and `cargo clippy` before finishing.
 
 ## Finishing a plan
 
-- **Run `/avandar-code-review` after implementing any plan (and before
-  `/diff-review`):** Once the plan is implemented and checks pass, resolve any
-  remaining loose ends, then run `/avandar-code-review` at the end of
-  implementing any plan, not only milestones. Fix every violation, re-verify
-  the checks, and **commit the changes from the review**.
-- **Run the full `/diff-review` and save the walkthrough in
-  `docs/code-walkthroughs/`:** After `/avandar-code-review` has finished, all
-  loose ends are tied up, and the review fixes are committed, run the full
-  `/diff-review` skill against the branch's base comparison so every set of
-  changes gets a code walkthrough. Copy the walkthrough Markdown it produces
-  (and any assets it references) to `docs/code-walkthroughs/`, named with a
-  date prefix and a short title naming the milestone and plan:
-  `docs/code-walkthroughs/{YYYY-MM-DD}_<milestone>-<plan-slug>.md` (for
-  example `docs/code-walkthroughs/2026-11-20_m0-test-rig.md`), or
-  `{YYYY-MM-DD}_<plan-slug>.md` when the plan has no milestone. Do not commit
-  walkthrough PDFs.
-- **End every phase of work with the status checklist:** At the end of each
-  phase (spec, plan, implementation, loose-end cleanup, code review, or
-  walkthrough), show this checklist with `✅` for finished items and `❌` for
-  unfinished ones. Keep the last item `❌` until **every** earlier item is `✅`,
-  and only then switch it to `👍`. A `👍` on the last item means the branch is
-  ready for full-branch review and nothing else is pending:
-  - `✅` / `❌` Spec written
-  - `✅` / `❌` Plan written
-  - `✅` / `❌` Full plan implemented
-  - `✅` / `❌` Resolved loose ends (open questions answered, straggling tasks
-    done)
-  - `✅` / `❌` Finished avandar code review
-  - `✅` / `❌` Produced code walkthrough
-  - `❌` (`👍` once all six above are `✅`) Ready for full-branch review,
-    awaiting approval
-- **Wait for approval:** Do not consider the branch ready for
-  full-branch review until the walkthrough exists, and wait for approval
-  before merging.
+When a plan is implemented, in this order, without waiting to be asked:
+
+1. **Resolve loose ends:** finish straggling tasks and get open questions
+   answered.
+2. **Run `/avandar-code-review`** across the branch. Fix every violation,
+   re-run `cargo test` and `cargo clippy`, and **commit the fixes**.
+3. **Run the full `/diff-review`** (never walkthrough-only mode) once step 2 is
+   committed and green. Copy the walkthrough Markdown it produces to
+   `docs/code-walkthroughs/{YYYY-MM-DD}_<milestone>-<plan-slug>.md` (for
+   example `2026-11-20_m0-test-rig.md`; omit the milestone when there is none)
+   and **commit it**. Never commit walkthrough PDFs.
+
+Do not ask for full-branch review before step 3 is committed, and do not merge
+without approval.
+
+### Status checklist
+
+End every phase of work (spec, plan, implementation, loose ends, code review,
+walkthrough) with this checklist so the user can see where things stand on
+returning. Use `✅` for done and `[ ]` for not done. The last item stays `❌`
+until all six above it are `✅`, then becomes `👍`: that `👍` means the branch
+is ready for review and nothing is pending.
+
+```markdown
+- ✅ Spec written
+- ✅ Plan written
+- [ ] Full plan implemented
+- [ ] Resolved loose ends
+- [ ] Finished avandar code review
+- [ ] Produced code walkthrough
+- ❌ Ready for full-branch review, awaiting approval
+```
 
 ## Keeping docs current
 
