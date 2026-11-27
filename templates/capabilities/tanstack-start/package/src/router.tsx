@@ -5,7 +5,7 @@ import { routeTree } from "@/routeTree.gen";
  * Builds the router instance. Kept private so `AppRouter` can be derived from
  * its inferred type while `getRouter` still declares an explicit return type.
  */
-function createAppRouter() {
+function _createAppRouter() {
   return createRouter({
     routeTree,
     scrollRestoration: true,
@@ -13,7 +13,7 @@ function createAppRouter() {
 }
 
 /** The application's router, with the full type of its route tree. */
-export type AppRouter = ReturnType<typeof createAppRouter>;
+export type AppRouter = ReturnType<typeof _createAppRouter>;
 
 /**
  * Creates the application router. TanStack Start calls `getRouter` to build a
@@ -22,7 +22,7 @@ export type AppRouter = ReturnType<typeof createAppRouter>;
  * `src/routes`. Do not edit `routeTree.gen.ts` by hand.
  */
 export function getRouter(): AppRouter {
-  return createAppRouter();
+  return _createAppRouter();
 }
 
 // Register the router instance for full type safety across the app.
