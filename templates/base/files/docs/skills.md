@@ -43,7 +43,8 @@ tool changes.
 ## What git tracks
 
 **Only `skills-lock.json`.** The installed directories (`.agents/`,
-`.claude/skills/`, `.cursor/skills/`, `.opencode/`, `.codex/`) are gitignored:
+`.claude/skills/`, `.cursor/skills/`, `.opencode/`, `.codex/`) and impeccable's
+Claude agents (`.claude/agents/impeccable-*.md`) are gitignored:
 together they are around 14MB and 600+ files of vendored content, most of it
 impeccable's four copies of itself.
 

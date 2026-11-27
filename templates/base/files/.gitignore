@@ -21,8 +21,10 @@ logs
 # Agent skills. Only skills-lock.json is tracked: the project's skills tooling
 # restores these directories from it (see scripts/skills). `.agents/skills`
 # holds the real skill folders and every other directory here is a per-frontend
-# link or copy.
+# link or copy. Impeccable also writes its Claude agents into `.claude/agents/`;
+# only its own files are ignored, so the project's own agents stay tracked.
 .agents/
+.claude/agents/impeccable-*.md
 .claude/skills/
 .claude/settings.local.json
 .codex/
