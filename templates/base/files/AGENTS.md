@@ -110,7 +110,7 @@ is ready for review and nothing is pending.
 
 ## Comments
 
-- Do not use em dashes (—). Prefer a colon for explanations, or a hyphen (-)
+- Do not use em dashes (U+2014). Prefer a colon for explanations, or a hyphen (-)
   as a short dash for aside explanations where you would have used an em dash.
 - Use block comments or docstrings to document exported or public interfaces,
   constants, objects, functions, and classes.
