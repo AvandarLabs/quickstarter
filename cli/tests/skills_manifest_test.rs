@@ -14,6 +14,7 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use quickstarter::catalog;
+use quickstarter::skills::commands::IMPECCABLE_SPEC;
 use quickstarter::skills::manifest::{self, GLOBAL_SECTION, MANIFEST_FILE_NAME};
 
 fn repo_root() -> PathBuf {
@@ -141,6 +142,38 @@ fn no_tag_repeats_a_skill_the_global_list_already_installs() {
 #[test]
 fn the_global_section_exists_and_is_not_empty() {
     assert!(!global_specs().is_empty(), "'{GLOBAL_SECTION}' installs nothing");
+}
+
+/// The project types whose product has a browser frontend, the only ones a
+/// frontend design skill is useful for.
+const WEB_PROJECT_TYPES: &[&str] = &["typescript:web"];
+
+#[test]
+fn impeccable_is_installed_only_for_web_project_types() {
+    // Impeccable is a frontend design skill: a CLI or a Node service has no
+    // interface for it to work on.
+    let root = repo_root();
+    let manifest = manifest::load(&root).unwrap().expect("the real manifest");
+    let catalog = catalog::discover(&root.join("templates")).unwrap();
+
+    for project_type in &catalog.project_types {
+        let key = project_type.key.as_str();
+        let has_impeccable = manifest
+            .specs_for(key, &[])
+            .unwrap()
+            .iter()
+            .any(|spec| spec == IMPECCABLE_SPEC);
+        assert_eq!(
+            has_impeccable,
+            WEB_PROJECT_TYPES.contains(&key),
+            "'{key}' should get impeccable only if it is a web project type"
+        );
+    }
+    for (tag, specs) in tag_specs() {
+        if !WEB_PROJECT_TYPES.contains(&tag.as_str()) {
+            assert!(!specs.contains(&IMPECCABLE_SPEC.to_string()), "'{tag}' installs impeccable");
+        }
+    }
 }
 
 #[test]

@@ -6,14 +6,15 @@ disk and who owns what.
 
 ## Two managers, one wrapper
 
-Skills come from two tools that know nothing about each other:
+Skills come from up to two tools that know nothing about each other:
 
 - **`npx skills`** installs everything listed in `skills-lock.json`. It writes
   the real skill directories to `.agents/skills/`, symlinks them into
   `.claude/skills/` for Claude Code, and relies on Cursor, OpenCode, and Codex
   reading `.agents/skills/` natively.
-- **`npx impeccable`** installs the `impeccable` skill. It ships its own
-  installer and writes a copy per frontend (`.agents`, `.claude`, `.cursor`,
+- **`npx impeccable`** installs the `impeccable` skill, on a project with a web
+  frontend (it is a frontend design skill). It ships its own installer and
+  writes a copy per frontend (`.agents`, `.claude`, `.cursor`,
   `.opencode`) plus its hook manifests, so it is never in `skills-lock.json`.
 
 One wrapper and one script cover both, so there is a single place to ask what
@@ -33,8 +34,10 @@ CLI. That list is at the top of the script, written when the project was
 scaffolded:
 
 ```sh
-SELF_INSTALLING_SKILLS="impeccable"
+SELF_INSTALLING_SKILLS="{{SELF_INSTALLING_SKILLS}}"
 ```
+
+An empty list means this project has no self-installing skill.
 
 Never create the per-frontend symlinks or copies by hand. Each manager owns the
 layout its own frontends expect, and hand-made links drift the moment either
@@ -45,8 +48,8 @@ tool changes.
 **Only `skills-lock.json`.** The installed directories (`.agents/`,
 `.claude/skills/`, `.cursor/skills/`, `.opencode/`, `.codex/`) and impeccable's
 Claude agents (`.claude/agents/impeccable-*.md`) are gitignored:
-together they are around 14MB and 600+ files of vendored content, most of it
-impeccable's four copies of itself.
+on a web project they are around 14MB and 600+ files of vendored content, most
+of it impeccable's four copies of itself.
 
 The lock is therefore the manifest of what this project wants, and installing
 is what makes the working tree match it:

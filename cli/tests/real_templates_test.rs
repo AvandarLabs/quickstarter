@@ -434,8 +434,10 @@ fn every_project_type_can_update_all_of_its_skills_with_one_script() {
         // themselves, so the script drives their own CLI and `npx skills` does
         // the rest.
         let script = std::fs::read_to_string(&script_path).unwrap();
+        // Only a web project gets impeccable, the one self-installing skill.
+        let expected = if project_type == WEB { "impeccable" } else { "" };
         assert!(
-            script.contains(r#"SELF_INSTALLING_SKILLS="impeccable""#),
+            script.contains(&format!(r#"SELF_INSTALLING_SKILLS="{expected}""#)),
             "{project_type}: the self-installing skills were not substituted: {script}"
         );
         assert!(script.contains("npx --yes skills update"), "{project_type}: {script}");

@@ -26,7 +26,8 @@
     "",
     "pbakaus/impeccable is the one entry the scaffolder does not hand to",
     "`npx skills`, because impeccable ships its own installer. See the skills",
-    "section of docs/scaffolder.md."
+    "section of docs/scaffolder.md. It is a frontend design skill, so only",
+    "the web project types list it."
   ],
   "global": [
     "AvandarLabs/avandar/agent-skills/public-skills/skills/avandar-code-review",
@@ -46,8 +47,7 @@
     "obra/superpowers/skills/using-superpowers",
     "obra/superpowers/skills/verification-before-completion",
     "obra/superpowers/skills/writing-plans",
-    "obra/superpowers/skills/writing-skills",
-    "pbakaus/impeccable"
+    "obra/superpowers/skills/writing-skills"
   ],
   "projectTypes": {
     "typescript:web": [
@@ -56,7 +56,8 @@
       "lackeyjb/playwright-skill/skills/playwright-skill",
       "mantinedev/skills/skills/mantine-combobox",
       "mantinedev/skills/skills/mantine-custom-components",
-      "mcollina/skills/skills/typescript-magician"
+      "mcollina/skills/skills/typescript-magician",
+      "pbakaus/impeccable"
     ],
     "typescript:node": [
       "mcollina/skills/skills/node",

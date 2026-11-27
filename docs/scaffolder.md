@@ -525,8 +525,10 @@ never costs the user the project they just created.
 
 ### Skills that install themselves
 
-`pbakaus/impeccable` is listed under `global` but is the one spec the
-scaffolder does not hand to `npx skills`. It ships its own installer, so it is
+`pbakaus/impeccable` is listed under the `typescript:web` project type, not
+`global`: it is a frontend design skill, so a CLI or a Node service has no use
+for it (`cli/tests/skills_manifest_test.rs` keeps it there). It is the one spec
+the scaffolder does not hand to `npx skills`. It ships its own installer, so it is
 run as:
 
 ```sh
@@ -552,10 +554,11 @@ work out which of its skills are self-installing on its own: they are not in
 `skills-lock.json`, which is exactly why they need their own installer. So the
 scaffolder tells it. `SELF_INSTALLING_SKILLS` is a built-in token, computed
 from the selected specs (`cli/src/app.rs`), that the templates substitute:
-today it lands in the project's `scripts/skills/update-skills.sh` as
-`SELF_INSTALLING_SKILLS="impeccable"`, and in the TypeScript project type's
-skills constants. A project whose tags select no self-installing skill gets an
-empty list and skips that step.
+today it lands in the project's `scripts/skills/update-skills.sh` and its
+`docs/skills.md` as `SELF_INSTALLING_SKILLS="impeccable"` on a web project, and
+in the TypeScript language layer's skills constants. A project whose tags
+select no self-installing skill (`typescript:node`, `rust:cli`) gets an empty
+list and skips that step.
 
 That script is the generated project's single "update every skill" entry point:
 `npx skills update --project` for everything in the lock, then each

@@ -152,9 +152,10 @@ The rules for this project's language and frameworks live in `docs/rules/`:
 
 ## Agent skills
 
-- This project's agent skills are installed by two tools and neither should be
-  driven by hand: `npx skills` for everything in `skills-lock.json`, and
-  `npx impeccable` for the `impeccable` skill, which ships its own installer.
+- This project's agent skills are installed by tools that should not be driven
+  by hand: `npx skills` for everything in `skills-lock.json`, and each
+  self-installing skill (`impeccable` on a web project) through its own
+  installer.
 - **Never create or edit anything under `.agents/`, `.claude/skills/`,
   `.cursor/skills/`, or `.opencode/`.** Those directories are generated, and
   they are gitignored: `skills-lock.json` is the only skills file in git.
