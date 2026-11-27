@@ -17,8 +17,10 @@
 //!
 //! The work is split in three: [`manifest`] selects the specs for a set of
 //! tags, [`commands`] turns each spec into the command that installs it, and
-//! [`install`] runs them.
+//! [`install`] runs them, using [`project_root`] to keep an installer that
+//! searches for its own root inside the new project.
 
 pub mod commands;
 pub mod install;
 pub mod manifest;
+pub mod project_root;

@@ -12,6 +12,7 @@ use anyhow::{Context, Result, bail};
 
 use crate::skills::commands::SkillCommand;
 use crate::skills::manifest;
+use crate::skills::project_root::RootPin;
 
 /// Runs one install command. Implemented by [`ProcessRunner`] in production
 /// and by a recording fake in the tests, which is what keeps the test suite
@@ -27,8 +28,13 @@ pub struct ProcessRunner;
 impl CommandRunner for ProcessRunner {
     /// Spawns the command with inherited stdio, so the user watches the
     /// installer's own progress, and turns a non-zero exit into an error
-    /// carrying the status.
+    /// carrying the status. A command that searches for its project root has
+    /// it pinned to `dest` for as long as it runs.
     fn run(&self, command: &SkillCommand, dest: &Path) -> Result<()> {
+        let _pin = command
+            .pins_project_root
+            .then(|| RootPin::pin(dest))
+            .transpose()?;
         let status = Command::new(&command.program)
             .args(&command.args)
             .current_dir(dest)

@@ -518,7 +518,8 @@ Rust one. Think "node_modules installed on creation", not "bundled".
 
 The code lives in `cli/src/skills/`: `manifest.rs` selects the specs for a
 project type and its capabilities, deduplicated; `commands.rs` builds the
-commands; `install.rs` runs them. Installing is best-effort like the git
+commands; `install.rs` runs them, with `project_root.rs` pinning the root of an
+installer that searches for it. Installing is best-effort like the git
 initialization: a failure prints a warning naming the commands to re-run, and
 never costs the user the project they just created.
 
@@ -532,6 +533,19 @@ run as:
 npx -y impeccable install \
   --providers=claude,cursor,opencode,codex --scope=project
 ```
+
+With `--scope=project`, impeccable installs into the nearest directory above
+its working directory that holds a `.git`, not into the working directory
+itself. The skills are installed before the git step, so a project scaffolded
+inside another repository (a new app in a monorepo's `apps/`) has no `.git` yet,
+and impeccable would write into the enclosing repository. Impeccable offers no
+flag or environment variable that names the root, so its command sets
+`pins_project_root`, and the runner (`cli/src/skills/project_root.rs`) creates
+an empty `.git` directory in the new project for as long as the installer runs,
+then removes it. A project that already has a `.git` is left alone.
+`cli/tests/skill_install_scope_test.rs` scaffolds into a subdirectory of a
+throwaway repository and asserts nothing lands outside the project; its
+network-bound case runs the real installer with `-- --ignored`.
 
 A generated project has to keep updating that skill the same way, and it cannot
 work out which of its skills are self-installing on its own: they are not in

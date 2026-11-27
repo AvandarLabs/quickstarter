@@ -37,6 +37,10 @@ pub struct SkillCommand {
     pub program: String,
     /// Arguments passed to the program.
     pub args: Vec<String>,
+    /// Whether the installer finds its project by searching upward for a
+    /// `.git`, so its root has to be pinned to the new project while it runs
+    /// (see [`crate::skills::project_root`]).
+    pub pins_project_root: bool,
 }
 
 impl SkillCommand {
@@ -107,6 +111,7 @@ fn skills_add_command(spec: &str) -> SkillCommand {
         label: spec.to_string(),
         program: NPX_PROGRAM.to_string(),
         args,
+        pins_project_root: false,
     }
 }
 
@@ -127,6 +132,9 @@ fn impeccable_install_command() -> SkillCommand {
             format!("--providers={}", IMPECCABLE_PROVIDER_NAMES.join(",")),
             "--scope=project".to_string(),
         ],
+        // `--scope=project` means "the nearest enclosing git repository", which
+        // is not the new project when it is scaffolded inside another repo.
+        pins_project_root: true,
     }
 }
 
@@ -189,6 +197,14 @@ mod tests {
             ])
         );
         assert!(!commands[0].args.iter().any(|arg| arg == "skills"));
+    }
+
+    #[test]
+    fn only_impeccable_has_its_project_root_pinned() {
+        let commands = install_commands(&specs(&["owner/repo", IMPECCABLE_SPEC]));
+
+        assert!(!commands[0].pins_project_root);
+        assert!(commands[1].pins_project_root);
     }
 
     #[test]

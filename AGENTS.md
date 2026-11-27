@@ -141,7 +141,10 @@ Two skill sets live here and they are independent of each other.
 The manifest is live: the scaffolder installs the selected specs with `npx
 skills add` inside the new project, so a spec added here is installed by the
 next run. `pbakaus/impeccable` is the one spec not handed to `npx skills`,
-because it installs itself through its own CLI. The generated project is told
+because it installs itself through its own CLI. That CLI installs into the
+nearest enclosing `.git`, so its command sets `pins_project_root` and the
+runner pins the root to the new project (`cli/src/skills/project_root.rs`). The
+generated project is told
 which of its skills are self-installing through the `SELF_INSTALLING_SKILLS`
 token, so its own `scripts/skills/update-skills.sh` can update them the same
 way. Another self-installing skill means teaching
