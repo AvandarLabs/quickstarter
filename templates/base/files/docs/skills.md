@@ -6,7 +6,7 @@ disk and who owns what.
 
 ## Two managers, one wrapper
 
-Skills come from up to two tools that know nothing about each other:
+Downloaded skills come from up to two tools:
 
 - **`npx skills`** installs everything listed in `skills-lock.json`. It writes
   the real skill directories to `.agents/skills/`, symlinks them into
@@ -39,20 +39,16 @@ SELF_INSTALLING_SKILLS="{{SELF_INSTALLING_SKILLS}}"
 
 An empty list means this project has no self-installing skill.
 
-Never create the per-frontend symlinks or copies by hand. Each manager owns the
-layout its own frontends expect, and hand-made links drift the moment either
-tool changes.
+Let each manager maintain its own per-frontend symlinks and copies.
 
 ## What git tracks
 
-**Only `skills-lock.json`.** The installed directories (`.agents/`,
-`.claude/skills/`, `.cursor/skills/`, `.opencode/`, `.codex/`) and impeccable's
-Claude agents (`.claude/agents/impeccable-*.md`) are gitignored:
-on a web project they are around 14MB and 600+ files of vendored content, most
-of it impeccable's four copies of itself.
+Git tracks `skills-lock.json` for downloaded skills. Their installed files
+and Impeccable's generated Claude agents are ignored. CLI templates also
+track the bundled `cli-command-conventions` skill in `.agents/skills/` and its
+link in `.claude/skills/`. It is available as soon as the project is cloned.
 
-The lock is therefore the manifest of what this project wants, and installing
-is what makes the working tree match it:
+Installing restores the set of downloaded skills recorded in the lock:
 
 - {{SKILLS_RESTORE_NOTE}}
   Installing adds whatever the lock asks for that is not already on disk and
@@ -68,7 +64,7 @@ is what makes the working tree match it:
 
 ## Changing the skill set
 
-Add or remove skills with the manager, not by editing directories:
+Add or remove downloaded skills through their manager:
 
 ```sh
 npx skills add <owner>/<repo> --skill <name> --agent claude-code cursor opencode codex

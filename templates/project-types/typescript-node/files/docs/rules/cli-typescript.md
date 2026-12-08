@@ -1,7 +1,7 @@
 # TypeScript CLI rules
 
-These rules say where [`cli-ux.md`](cli-ux.md) lives in this TypeScript code.
-Read that file first: it holds the rules, and this one holds the mechanics.
+Read the [CLI command conventions skill](../../.agents/skills/cli-command-conventions/SKILL.md)
+first. This page describes the TypeScript implementation.
 
 ## Arguments are Acclimate
 

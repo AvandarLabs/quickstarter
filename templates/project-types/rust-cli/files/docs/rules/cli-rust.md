@@ -1,7 +1,7 @@
 # Rust CLI rules
 
-These rules say where [`cli-ux.md`](cli-ux.md) lives in this Rust code. Read
-that file first: it holds the rules, and this one holds the mechanics.
+Read the [CLI command conventions skill](../../.agents/skills/cli-command-conventions/SKILL.md)
+first. This page describes the Rust implementation.
 
 ## Arguments are clap derive
 
@@ -25,7 +25,7 @@ let name = prompt::ask(&question, theme)?;
 
 ## Color: `src/theme.rs`
 
-Every role in `cli-ux.md` is a method on `Theme`, and no other file writes an
+Each implemented semantic color role is a method on `Theme`, and no other file writes an
 escape code. The test in `src/theme.rs` keeps every tone in the bright half of
 the ANSI palette. Color is emitted only when stderr is a terminal and
 `NO_COLOR` is unset.

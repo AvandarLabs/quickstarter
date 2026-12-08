@@ -18,14 +18,16 @@ logs
 .env
 .env.local*
 
-# Agent skills. Only skills-lock.json is tracked: the project's skills tooling
-# restores these directories from it (see scripts/skills). `.agents/skills`
-# holds the real skill folders and every other directory here is a per-frontend
-# link or copy. Impeccable also writes its Claude agents into `.claude/agents/`;
-# only its own files are ignored, so the project's own agents stay tracked.
-.agents/
+# Downloaded skills are restored from skills-lock.json. When present, the
+# bundled CLI skill and its Claude link travel with the project in Git.
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/cli-command-conventions/
+/.claude/skills/*
+!/.claude/skills/cli-command-conventions
+# Ignore only Impeccable's generated Claude agents.
 .claude/agents/impeccable-*.md
-.claude/skills/
 .claude/settings.local.json
 .codex/
 .cursor/agents/

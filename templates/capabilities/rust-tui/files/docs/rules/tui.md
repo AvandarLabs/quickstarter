@@ -4,6 +4,9 @@ How the terminal UI in `src/tui/` is built. The shape is deliberate: every
 decision is a pure function with tests beside it, and the only untested code
 is the loop that reads a key and the setup that borrows the terminal.
 
+Read the [terminal UI conventions](../../.agents/skills/cli-command-conventions/references/terminal-ui.md)
+for the shared interaction contract.
+
 ## The palette is the parent set of every command
 
 Every action the UI can perform is a `Command` in `src/tui/command.rs`, and

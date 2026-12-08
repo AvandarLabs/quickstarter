@@ -64,6 +64,9 @@ A project is composed with four techniques:
 
 ## The CLI surface
 
+Load the [CLI command conventions skill](.agents/skills/cli-command-conventions/SKILL.md)
+before designing, changing, or reviewing the scaffolder's CLI.
+
 Every answer has a flag and every flag is optional: what the user omits is
 asked for. `--yes` turns the questions off, making the answers with no default
 (`--name`, `--project-type`) required and turning an unmade required capability
@@ -121,13 +124,17 @@ free text.
 
 ## Skills
 
-Two skill sets live here and they are independent of each other.
+Downloaded scaffolder skills and generated project skills are selected
+independently. The local CLI conventions skill is shared through
+`templates/shared/cli/files/.agents/skills/cli-command-conventions/`. The
+scaffolder's local skill links to that source, and projects opting into the
+`cli` layer receive the skill and its Claude link during composition.
 
-- **This repo's own skills** (`.agents/skills`, tracked in
+- **This repo's downloaded skills** (`.agents/skills`, tracked in
   `skills-lock.json`) are local tooling for people working on the scaffolder.
   Install one with `skills add ...` and commit the lock. No manifest change is
   needed, and nothing about generated projects changes.
-- **A generated project's skills** come from
+- **A generated project's downloaded skills** come from
   [`skills-manifest.json`](skills-manifest.json), which is keyed by tag in
   three sections: `global` (every project), `projectTypes` (keyed by project
   type key), and `capabilities` (keyed by capability key). A project gets the

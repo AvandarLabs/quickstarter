@@ -303,14 +303,44 @@ fn a_monorepo_web_app_goes_under_apps() {
 }
 
 #[test]
-fn composition_writes_no_skills_and_leaves_that_to_the_scaffolder() {
+fn cli_templates_bundle_the_local_cli_skill() {
+    let root = repo_root();
+    for (project_type, capabilities) in [
+        (RUST, &[][..]),
+        (RUST, &["rust-tui"][..]),
+        (NODE, &[SINGLE][..]),
+        (NODE, &[MONOREPO][..]),
+    ] {
+        let temp = tempfile::tempdir().unwrap();
+        let dest = temp.path().join("app");
+        compose_project(project_type, capabilities, &dest);
+
+        for file in [
+            "SKILL.md",
+            "references/listings.md",
+            "references/terminal-ui.md",
+        ] {
+            let skill_path = format!(".agents/skills/cli-command-conventions/{file}");
+            let expected = read(&root, &skill_path);
+            assert_eq!(read(&dest, &skill_path), expected, "{project_type}");
+            let claude_path = format!(".claude/skills/cli-command-conventions/{file}");
+            assert_eq!(read(&dest, &claude_path), expected, "{project_type}");
+        }
+        assert!(
+            read(&dest, "AGENTS.md").contains(".agents/skills/cli-command-conventions/SKILL.md")
+        );
+        assert!(!dest.join("skills-lock.json").exists());
+    }
+}
+
+#[test]
+fn web_composition_writes_no_cli_skill_or_downloaded_skills() {
     let temp = tempfile::tempdir().unwrap();
     let dest = temp.path().join("app");
     compose_project(WEB, &[SINGLE, ROUTER], &dest);
 
-    // The skills are installed by `npx skills` after composition, inside the
-    // finished project, so composition itself must ship neither the lock that
-    // tool writes nor the directories it fills.
+    // Web projects have no bundled skills. The scaffolder installs their
+    // downloaded skills and writes the lock after composition.
     assert!(!dest.join("skills-lock.json").exists());
     assert!(!dest.join(".agents").exists());
     assert!(!dest.join(".claude/skills").exists());
@@ -401,7 +431,7 @@ fn the_web_project_type_gets_the_skills_tooling() {
     assert!(gitignore.contains(".claude/skills/"));
 
     // `npx skills` writes the lock into the new project as it installs, and it
-    // is the one skills file the project tracks, so it must not be ignored.
+    // is tracked, so it must not be ignored.
     // Comments mentioning it do not count.
     let is_lock_ignored = gitignore
         .lines()

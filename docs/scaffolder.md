@@ -99,9 +99,10 @@ templates/
   language with one project type (Rust today) needs no layer.
 - **shared** layers hold what project types of *different* languages share,
   which neither the base layer (every project) nor a language layer can hold.
-  `shared/cli/` holds the language-agnostic `docs/rules/cli-ux.md` that both
-  `rust:cli` and `typescript:node` opt into; each also ships its own
-  `cli-<language>.md` saying where those rules live in its code.
+  `shared/cli/` supplies the language-agnostic
+  [CLI command conventions skill](../templates/shared/cli/files/.agents/skills/cli-command-conventions/SKILL.md)
+  to both `rust:cli` and `typescript:node`. Each ships a `cli-<language>.md`
+  describing its implementation.
 - **project-types** each contribute one language and product: its source,
   config, task runner, and `docs/rules/*.md`. The deep language rules are
   shipped as files rather than squeezed into token values.
@@ -502,6 +503,11 @@ gets.
 
 ### How the skills reach a generated project
 
+Composition copies the CLI conventions skill into CLI projects under
+`.agents/skills`, with a relative link under `.claude/skills`. Both are
+tracked in the generated project and available before any external skills
+install. The scaffolder's own local skill points to the same source.
+
 After composition and before the git init, the scaffolder runs one command per
 selected spec inside the new project directory:
 
@@ -514,7 +520,7 @@ symlinks, and the new project's own `skills-lock.json`. That lock is why the
 generated project's own skills tooling keeps working unchanged: a teammate
 cloning the project later restores exactly the same set, with `pnpm install` on
 a web project (through its `postinstall` hook) or `just skills-install` on a
-Rust one. Think "node_modules installed on creation", not "bundled".
+Rust one.
 
 The code lives in `cli/src/skills/`: `manifest.rs` selects the specs for a
 project type and its capabilities, deduplicated; `commands.rs` builds the
