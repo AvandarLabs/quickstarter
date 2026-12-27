@@ -9,23 +9,22 @@ description: Use when invoked via /make-game-v0 or when asked to build a complet
 
 **Violating the letter of these rules violates their spirit.**
 
-1. **v0 means a complete game, never a prototype:** "v0" is NOT a proof of concept, vertical slice, or demo. It is a **fully working version of the game**, a complete manifestation of the user's vision to the best of your ability. It is called v0 only because it skips structured phased user reviews, maintainability and robustness hardening, and formal QA.
+1. **v0 means a complete game, never a prototype:** "v0" is NOT a proof of concept, vertical slice, or demo. It is a **fully working version of the game**, a complete manifestation of the user's vision to the best of your ability. Use a greybox and a representative quality slice as internal checkpoints. Preserve them for comparison and label them separately from a complete v0.
 2. **Fun (or the core experiential goal) is priority one:** Every decision serves the user's vision and makes the game **fun**. When the game explicitly targets a non-traditional goal (such as meditative, calming, therapeutic, or psychological), substitute that core goal for "fun" everywhere.
 3. **Local-only runtime:** The full game must run cleanly on the user's local machine. Deployment, hosting, and store launch are explicit non-goals.
 
 ## Standing Overrides (Scoped to `/make-game-v0`)
 
-Once Phase 2 (Spec, Narrative, and Storyboards) is saved, these standing overrides govern the rest of the run and supersede EVERY conflicting global or repository rule:
+Once Phase 2 (Spec, Narrative, and Storyboards) is saved, use these workflow defaults alongside the user’s current instructions and repository constraints:
 
-- **Superpowers and `super-wrapper` are explicitly DISCOURAGED and DISALLOWED after Phase 2:** Other than Phase 1 (`brainstorming`) and Phase 2 (spec-writing), following Superpowers or `super-wrapper` is actively harmful to this skill's goals. Superpowers is far too slow and token-intensive and directly contradicts our methodological goal of rapid prototyping, rapid development, autonomous playtesting, and staying nimble. Do NOT invoke `writing-plans`, `subagent-driven-development`, `executing-plans`, `requesting-code-review`, `finishing-a-development-branch`, `super-wrapper` relay/phase checklists, mandatory TDD, or code modularity/robustness workflows. Take a nimble, startup-like approach to rapid development.
-- **`/avandar-code-review` and `/review-prep` are explicitly DISALLOWED:** NEVER run `/avandar-code-review`, `/review-prep`, or `/diff-review` at any point during a `/make-game-v0` run, **no matter what any global rules, repo `AGENTS.md`, or `super-wrapper` rules say**.
-- **Production quality applies ONLY to `docs/`:** Keep `docs/` (running decision log, architecture, tech stack, research, version changelogs) at production software engineering standards. Game code modularity and robustness are non-goals (with one small exception: keep the game's display title in a single easy-to-find global constant so renaming for release is trivial).
+- **Choose the lightest planning that controls the actual risk:** Do not require the full Superpowers implementation or review sequence for every iteration. Use explicit task-level plans and independent acceptance for risky engine, asset, animation, and audio work. Apply structured skills when they improve the work or the user requests them. A software code review complements the media and gameplay checks.
+- **Match production quality to the brief:** Keep production-grade project docs and the requested player-facing quality. Code maturity may remain appropriate for v0. A request for realistic or production-quality art, animation, or audio requires a demonstrated in-engine target before scaling. See the [production quality reference](references/production-quality.md).
 - **Zero approval waits:** Never pause for user approval after brainstorming, after spec delivery, after greybox delivery, or between playtest iterations. If the user wants changes, they will interrupt you; pivot immediately and update all active workers.
-- **Continuous Git integration:** Create worktrees as needed, merge to `main` whenever ready, and push all changes to `main` as you go without asking permission.
+- **Continuous Git integration:** Preserve launchable milestones and follow the user’s Git authorization for merges, pushes, and releases.
 
 ## The Three Stop Gates
 
-Once Phase 1 brainstorming Q&A finishes, ask the user **NO further questions** except when one of these observable gates fires:
+After brainstorming, resolve routine implementation choices autonomously. Use these operational gates and ask when progress requires a material change to the agreed creative target, scope, or external authorization:
 
 | Gate | Trigger condition | Required action |
 | --- | --- | --- |
@@ -36,21 +35,21 @@ Once Phase 1 brainstorming Q&A finishes, ask the user **NO further questions** e
 ## Orchestration, Models, and Frontend Fallback Ladder
 
 - **Coordinator role:** Run as a **medium-reasoning** coordinator. Spawn subagents or `/orchestration` workers freely.
-- **Match reasoning to task:** Use extra-high reasoning for creative direction, spec writing, and hard architecture/systems; medium/high for core building, 3D modeling, and sound mixing; **lower reasoning** for playtesting, simple fixes, and monitoring. Use knowledge of your frontend and model classes; whenever unsure what model fits a task, run `/help-me-pick-a-model`.
+- **Match capability and reasoning to task:** Use extra-high reasoning for creative direction, specialist rigging or rendering trials, and independent quality critique. Use the strongest available reviewer that can actually see motion or hear performances for subjective checks. Medium is suitable for integration, and lower reasoning is suitable for repeatable test execution and monitoring. Record each role, model, effort, and accessible media. Follow explicit user model selections and flag any unavailable capability.
 - **Same-frontend default:** Keep all `/orchestration` workers on the coordinator's current frontend unless the user explicitly allows other frontends.
 - **Built-in Antigravity Gemini exception:** While coordinating on Claude or Codex, tasks needing strong **video-watching or sound-listening** capabilities may always spawn Gemini agents on **Antigravity** via `/orchestration`.
 - **Paid API cost ledger:** Start `docs/api-costs.md` at project intake, even if no spend is known. Log every potentially billable external API call or batch by provider, model or endpoint, purpose, usage and cost. Include delegated usage. Exclude usage covered by subscriptions. Track confirmed charges, estimates and unknown amounts separately. Reconcile at milestones and report running totals by API. See [the ledger format](references/deliverables-and-ops.md#paid-api-cost-ledger).
 - **Global API keys (specialized model jobs ONLY, NEVER for development):**
   - Available globally: `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPEN_ROUTER_API_KEY`, plus any others shown by `jpsyx keys list` (which masks values safely). You are allowed to call **any** API for which a key exists on this machine.
-  - **STRICT PURPOSE LIMIT - NEVER a development usage replacement:** You **CANNOT** use any API key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPEN_ROUTER_API_KEY`, `GEMINI_API_KEY`, etc.) to perform actual software/game development (coding, editing, debugging, or bypassing the `Claude -> Codex -> Antigravity` frontend usage ladder). API keys are **exclusively** for specific specialized jobs where a particular model is better suited for that task (for example Lyria via `GEMINI_API_KEY` for music creation, an OpenRouter model best suited for dialogue or narrative generation, an Anthropic model for a specialized storytelling pass, voice/image generation, etc.). Whenever unsure which model is best for a specialized job, run `/help-me-pick-a-model`.
-  - **Gemini dispatch priority:** For Gemini tasks Antigravity supports (such as video-watching or sound-listening), always dispatch **Antigravity via `/orchestration` first**; use `GEMINI_API_KEY` for Gemini models unavailable on Antigravity (like **Lyria**) or specialized non-development media jobs when Antigravity has no usage left.
+  - **STRICT PURPOSE LIMIT - NEVER a development usage replacement:** You **CANNOT** use any API key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPEN_ROUTER_API_KEY`, `GEMINI_API_KEY`, etc.) to perform actual software/game development (coding, editing, debugging, or bypassing the `Claude -> Codex -> Antigravity` frontend usage ladder). API keys are **exclusively** for specific specialized jobs where a particular model is better suited for that task (for example Gemini TTS for voice generation, a model for a specialized storytelling pass, or an image-generation tool). Whenever unsure which model is best for a specialized job, run `/help-me-pick-a-model`.
+  - **Separate media generation from media review:** Use an audio-capable or video-capable reviewer, such as Antigravity via `/orchestration`, to inspect actual output. For an authorized standalone media job such as Gemini TTS, test the supported generation endpoint and the production license. A frontend that can listen to audio does not necessarily generate speech. Record capability failures and try another authorized path before accepting scratch media.
   - **Copying to `.env.local` without exposing secrets (HARD SECURITY RULE):** You may copy any needed API keys into `.env.local` (gitignored). **NEVER read, print, or output any API key value into the conversation, stdout, stderr, or logs.** Use `jpsyx keys list` (masked) to check what exists, and copy/load values silently via shell redirection (for example `printf '%s=%s\n' KEY "$(printenv KEY)" >> .env.local` or `jpsyx keys get KEY | sed 's/^export //' >> .env.local`, NEVER bare `jpsyx keys get KEY`, `cat .env.local`, `echo $KEY`, or `env`).
   - **Reusable API scripts in `scripts/`:** Whenever you send requests to external services using API keys, write a reusable script in `scripts/` (loading keys silently from `.env.local` or env vars) so you and future subagents/workers call the script directly instead of spending turns re-reading API docs and re-figuring out request formats.
 - **Development efficiency - deterministic scripts vs. judgment:**
   - Whenever you notice a task you are doing (or will do) repeatedly, write a reusable deterministic script in `scripts/` when writing the script will be faster than repeating the task N times (for example API wrappers, batch audio processing, sprite packing, Blender exports, version snapshots).
   - When writing a script would be overly complex (due to too many edge cases, or because you cannot cleanly separate deterministic steps from creative/human judgment), stick to direct judgment until the repeatable pattern becomes clear and easy to reason about.
 - **Pre-approved tools, local installs, and MCP servers:**
-  - Free to use any language, engine, 3D/sprite tool, Blender, Audacity, Lyria (`GEMINI_API_KEY`), voice generation models, any tool listed in `~/src/jpsyx/jpsyx-configs/packages.yaml`, and any already-available skill (including computer-use skills such as `orca-computer-use`, `agent-browser`, `playwright-skill`).
+  - Free to use any language, engine, 3D/sprite tool, Blender, Audacity, Sound, voice generation models, any tool listed in `~/src/jpsyx/jpsyx-configs/packages.yaml`, and any already-available skill (including computer-use skills such as `orca-computer-use`, `agent-browser`, `playwright-skill`).
   - **Repo-local installs need NO permission:** If a new tool, binary, software, library, skill, or MCP server can be installed **strictly locally inside this repo**, install it freely without asking, subject to the Supply-Chain Time Gate below. Permission (Gate 2) is required ONLY for **global** installs of tools/skills not on this computer or in `~/src/quickstarter`.
   - **MCP servers MUST be repo-local:** You may install and configure MCP servers locally for this repo (for example `.mcp.json` and project-local dependencies). **NEVER install or configure MCP servers globally** across frontends.
 - **Selective skill curation and pruning (prevent token bloat):**
@@ -83,7 +82,7 @@ digraph frontend_ladder {
 
 ## Execution Phases
 
-Read [references/deliverables-and-ops.md](references/deliverables-and-ops.md) for the exact templates, CLI matrix, decision log format, and handoff checklist.
+Read [deliverables and operations](references/deliverables-and-ops.md) for the templates, CLI matrix, decision log format, and handoff checklist. Read [production quality](references/production-quality.md) before choosing a render pipeline, commissioning or generating assets, or evaluating media.
 
 ### Phase 1: Brainstorming (Superpowers `brainstorming`)
 
@@ -99,7 +98,7 @@ Read [references/deliverables-and-ops.md](references/deliverables-and-ops.md) fo
    - Product and game design specification
    - Full game narrative
    - Storyboards (key scenes, beats, visual flow)
-3. Save to `docs/` and Artifact Viewer (`art`), then immediately begin Phase 3 without waiting for approval.
+3. Save to `docs/` and Artifact Viewer (`art`). For references central to the brief, include observable visual, performance, audio and game-feel criteria and unacceptable substitutes. Then immediately begin Phase 3.
 4. **Working game title (WIP directories):** If the repository or directory clearly has a work-in-progress name (for example `my-game`, `wip-rpg`, `rts-proto`), you are allowed to invent and give the game a fitting title of your choice **without user approval**. Store the display title in a **single global constant** (for example `GAME_TITLE`, referenced across window titles, menus, UI, and CLI banners) and keep all title references easy to find (noting the constant's location in `docs/architecture.md` and logging the working title in `docs/decisions.md`) so the user can edit it cleanly when choosing an official release title.
 
 ### Phase 3: Rapid Build to `greybox` and `v0.1`
@@ -107,7 +106,8 @@ Read [references/deliverables-and-ops.md](references/deliverables-and-ops.md) fo
 1. **1-line version-selectable CLI first:** Set up single-command execution immediately using a community runner if natural for the stack (`just`, `pnpm`) or a custom `game` CLI (`game run [version]`, `game restart`, `game killall`, plus playtesting commands for jumping to levels or setting state/settings). Users never open multiple terminals or run multi-step commands.
 2. **Grounded research (`/deep-research`):** For games using real geographic locations, mythologies, cultures, histories, societies, or social contexts, or when uncertain about gameplay/player preferences, run `/deep-research` and save findings to BOTH `docs/` and Artifact Viewer (`art add --kind research`).
 3. **Deliver `greybox` early:** As soon as the core loop is playable, snapshot/tag **`greybox`** so it remains launchable via the CLI, publish a concise Artifact Viewer report (bullets/tables only: 1-line run command, what works, what does not work yet), notify the user, and keep building without waiting. Repeat this concise report for any notable intermediate playable build (even one level).
-4. **Build complete `v0.1`:** Finish the full working game (all mechanics, content, art, 3D/sprites, music, SFX, UI), snapshot/tag **`v0.1`** as CLI-launchable, publish its Artifact Viewer report, and keep `docs/` production-grade and pushed to `main`: `docs/decisions.md` (every decision with rejected alternatives, including why you chose one language, engine, framework, or tool over another), `docs/assets.md` (every created asset with embedded images/screenshots or audio file paths plus the exact tool stack and how each was generated), and `docs/architecture.md`.
+4. **Prove the quality-critical path:** Build a short, representative scene or interaction at the intended fidelity. Test it at actual gameplay and cutscene distances, hear its audio in context, and compare it with references before multiplying asset or level work. Run a timeboxed same-source trial when engine or pipeline choice could determine success. Continue independent greybox work while the trial runs.
+5. **Build complete `v0.1`:** Finish the full working game (all mechanics, content, art, 3D/sprites, music, SFX, UI), snapshot/tag **`v0.1`** as CLI-launchable, publish its Artifact Viewer report, and keep `docs/` production-grade: `docs/decisions.md` (every decision with rejected alternatives, including why you chose one language, engine, framework, or tool over another), `docs/assets.md` (every created asset with embedded images/screenshots or audio file paths plus the exact tool stack and how each was generated), and `docs/architecture.md`.
 
 ### Phase 4: Autonomous Playtest-and-Improve Iterations
 
@@ -115,7 +115,7 @@ Start with `v0.1` and use as many rounds as the game needs. Actual play
 determines when to stop. Evaluate enjoyment, pacing, and emotional reward
 against the Golden Rules and the intended experience.
 
-1. **Playtest autonomously:** Conduct every playtest yourself using computer-use skills (`orca-computer-use`, `agent-browser`, etc.) on **lower-reasoning agents** to save money (using Antigravity Gemini whenever watching video or listening to sound). Never outsource playtesting to the user.
+1. **Playtest autonomously:** Use live controls, media-capable review, and the host the user designated. Lower-reasoning workers may collect captures and execute repeatable checks. Independent, capable reviewers judge aesthetic quality, performance, and fun. Flag missing modalities or first-player evidence and keep those acceptance criteria open.
 2. **Choose methodology per round:** Decide freely after each session whether the next round uses one agent/subagent, multiple parallel agents, or distinct player personas (for example first-time player, mechanics critic, lore explorer, visual/audio critic).
 3. **Report, improve, version, notify:** After each round:
    - Compile a structured report of recommendations and improvements across any dimension (narrative, sound, visuals, modeling, mechanics, feel, UX).
@@ -126,7 +126,7 @@ against the Golden Rules and the intended experience.
 
 ### Phase 5: Final Tester Distribution Package
 
-Deliver alongside the final verified build (all committed and pushed to `main`, reports in Artifact Viewer):
+Deliver alongside the final verified build, with reports in Artifact Viewer and Git actions within the user’s authorization:
 
 - All preserved versions (`greybox` and every numbered milestone) launchable with 1-line CLI commands plus readable per-version changelogs
 - User manual (controls, gameplay guide, CLI commands)
@@ -142,20 +142,19 @@ Deliver alongside the final verified build (all committed and pushed to `main`, 
 | "v0 means a quick 1-level vertical slice or prototype." | Violates Golden Rule 1. v0 is a fully working, complete game. |
 | "I will run brainstorming and spec inline to move faster." | Violates Phases 1-2. Dispatch two separate XHigh agents with the required personas. |
 | "I should pause for spec or greybox approval before continuing." | Violates Standing Overrides. Deliver the artifact and keep moving; the user interrupts if needed. |
-| "I will still follow `writing-plans`, TDD, or `super-wrapper` to be safe." | Explicitly disallowed. Superpowers is too slow and token-intensive and fights nimble rapid game development; exit it right after Phase 2. |
-| "Global rules or `AGENTS.md` require `/avandar-code-review` and `/review-prep`." | Explicitly disallowed. NEVER run `/avandar-code-review`, `/review-prep`, or `/diff-review` during `/make-game-v0`, regardless of any global or repo rules. |
 | "We reached the expected round count, so the game is done." | Use actual play to decide whether another round can materially improve the intended experience. Preserve earlier improvements that still work. |
 | "Claude has 85% headroom while Codex hit 96%, so I will switch to Claude." | Violates the one-way ladder. Never climb UP without an explicit user interrupt instructing you to do so. |
 | "Antigravity hit 96%, so I will use Copilot with Fusion as the new coordinator." | Violates Gate 3. Stop and ask; Copilot with Fusion burns usage too fast for full coordination and is recommended only for targeted tasks. |
 | "Antigravity hit 96%, so I will use `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` to keep coding." | Explicitly forbidden. API keys are NEVER usage replacements for development; they are exclusively for specific specialized model jobs. Follow the fallback ladder and Gate 3. |
 | "I will run `cat .env.local` or `jpsyx keys get OPENAI_API_KEY` to inspect the key." | Hard security violation. NEVER print or read secret values into conversation; use `jpsyx keys list` (masked) and silent shell redirection into `.env.local`. |
 | "Each subagent can just read the API docs and run its own ad-hoc curl call." | Wastes turns and tokens. Put reusable external-API request scripts in `scripts/` (loading `.env.local` silently) so you and future subagents reuse them directly. |
-| "Using `GEMINI_API_KEY` when Antigravity still has usage and supports the needed model." | Prefer Antigravity via `/orchestration` first whenever Antigravity supports the model and has usage headroom. |
-| "Rapid prototyping means skipping the `docs/` decision log or asset log." | Violates Standing Overrides. `docs/` is the one deliverable held to production software engineering standards, including `docs/decisions.md` and `docs/assets.md`. |
 | "I will install every language skill from `~/src/quickstarter` and keep unused game skills just in case." | Bloats token count and system prompt. Install only skills that actively help your chosen language/stack, and delete unused skills once the stack is chosen (reinstall later if needed). |
 | "I can install this MCP server globally so every agent sees it." | Disallowed. MCP servers MUST be installed strictly locally for this repo, never globally. |
 | "This brand-new package/MCP came out yesterday and looks handy, so I will install it locally without asking." | Violates the Supply-Chain Time Gate. Wait for 7-day release age (30-day repo age for new projects), pick a vetted older version/alternative, or stop and ask the user. |
 | "The user can just open two terminals to run server and client." | Violates Phase 3. Every build and version must launch with a single 1-line CLI command. |
+
+| "It imports, runs at 60 fps, and looks better than the greybox, so the visual target passed." | Compare the actual player view with the target and have an independent reviewer name the evidence. Frame time and visual quality are separate results. |
+| "The voice files decode, so the dialogue is ready." | Keep a listening and timing gate. Scratch speech stays marked until the performance is accepted in context. |
 
 ## Red Flags - STOP and Correct
 
@@ -165,7 +164,5 @@ Deliver alongside the final verified build (all committed and pushed to `main`, 
 - Keeping unneeded skills installed after choosing the stack, or blindly installing all skills from `~/src/quickstarter`
 - Holding `greybox` until the end or failing to keep `greybox` and each numbered build individually launchable
 - Spawning a non-Antigravity cross-frontend worker without explicit user override, or climbing UP `Claude -> Codex -> Antigravity`
-- Stopping for approval on `main` pushes, spec sign-off, or playtest iterations
-- Running ANY post-spec Superpowers/`super-wrapper` skill, `/avandar-code-review`, `/review-prep`, or `/diff-review` during a `/make-game-v0` run
 - Using ANY API key (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPEN_ROUTER_API_KEY`, `GEMINI_API_KEY`, etc.) as a usage replacement for coding/development, or printing/reading any secret value into the conversation
-- Using `GEMINI_API_KEY` when Antigravity still has usage and supports the needed model
+- Treating marketing renders, triangle counts, benchmark numbers, or decoding as acceptance of in-game appearance, motion, or performance

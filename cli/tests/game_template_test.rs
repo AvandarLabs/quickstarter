@@ -135,7 +135,11 @@ fn game_template_bundles_the_local_make_game_v0_skill() {
     let game_destination = temporary_root.path().join("game");
     compose_project(GAME, &[], &game_destination);
 
-    for file in ["SKILL.md", "references/deliverables-and-ops.md"] {
+    for file in [
+        "SKILL.md",
+        "references/deliverables-and-ops.md",
+        "references/production-quality.md",
+    ] {
         let source_path =
             format!("templates/project-types/game/files/.agents/skills/make-game-v0/{file}");
         let expected = read(&root, &source_path);

@@ -1,6 +1,6 @@
 # `/make-game-v0` Deliverables and Operations Reference
 
-Use these contracts alongside [SKILL.md](../SKILL.md). Keep every user-facing report scannable with bullet points and tables rather than long prose.
+Use these contracts alongside [SKILL.md](../SKILL.md) and the [production quality reference](production-quality.md). Keep every user-facing report scannable with bullet points and tables rather than long prose.
 
 ## 1. Phase 2 Spec, Narrative, and Storyboards Package
 
@@ -51,6 +51,14 @@ Publish a report to `docs/versions/<version>.md` AND Artifact Viewer (`art add -
 | --- | --- | --- |
 | Core loop | Works | <what the tester can play right now> |
 
+## Acceptance evidence
+| Dimension | Status | Evidence |
+| --- | --- | --- |
+| Playability and performance | <pass / fail / unverified> | <actual input path, device, native timings> |
+| Visual target and motion | <pass / fail / unverified> | <matched player views, native-speed capture, independent finding> |
+| Voice, score and effects | <pass / fail / unverified> | <audition and in-context listening results> |
+| Fun, pacing and emotional read | <pass / fail / unverified> | <observations from gameplay and unprompted reactions> |
+
 ## What does not work yet (or known issues)
 | Area | Current limitation | Planned fix |
 | --- | --- | --- |
@@ -63,7 +71,7 @@ Publish a report to `docs/versions/<version>.md` AND Artifact Viewer (`art add -
 
 ## 4. Production-Grade `docs/` Standards
 
-Documentation is the ONE technical deliverable maintained to production software engineering standards throughout the run, written so the user can also learn what tools were used, when, and why:
+Maintain production-grade documentation throughout the run so the user can see why decisions were made and reproduce the build and media checks.
 
 - **`docs/decisions.md` (Running Decision Log):** Record **every** decision (technical, artistic, narrative, audio, UX) as it is made. Always explain why you chose one programming language over another, one game engine over another, one framework over another, and one creative/audio/build tool over another (plus what each tool is used for):
 
@@ -71,12 +79,12 @@ Documentation is the ONE technical deliverable maintained to production software
 | --- | --- | --- | --- | --- |
 | D1 | Language / Engine | ... | ... | ... |
 
-- **`docs/assets.md` (Asset and Generation-Stack Catalog):** Log **every asset created** (3D models, sprites, textures, UI elements, cover/capsule art, SFX, music, voice lines, shaders/VFX). Embed images or screenshots (`![label](../assets/...)`) for visual assets and 3D renders, link relative file paths (`[track](../assets/audio/...)`) for audio files, and document the exact tool stack and workflow used to generate and process each one (for example Blender modeling/rendering, Audacity EQ/reverb, Lyria music generation, ffmpeg trimming, Web Audio synthesis):
+- **`docs/assets.md` (Asset and Generation-Stack Catalog):** Log **every asset created** (3D models, sprites, textures, UI elements, cover/capsule art, SFX, music, voice lines, shaders/VFX). Embed images or screenshots (`![label](../assets/...)`) for visual assets and 3D renders, link relative file paths (`[track](../assets/audio/...)`) for audio files, and document the exact tool stack and workflow used to generate and process each one (for example Blender modeling and rendering, Audacity EQ and reverb, Sound generation, FFmpeg trimming, Web Audio synthesis):
 
 | Asset | Preview or path | Type | Tool stack used | How it was generated and processed |
 | --- | --- | --- | --- | --- |
 | Hero idle sprite | `![Hero idle](../assets/sprites/hero-idle.png)` | 2D sprite | Blender (EEVEE) + ImageMagick | Modeled low-poly mesh, rendered 8 orthographic frames, trimmed and packed into sheet. |
-| Forest theme | `[forest-theme.ogg](../assets/audio/forest-theme.ogg)` | Music | Lyria (`GEMINI_API_KEY`) + Audacity + ffmpeg | Generated base loop via Lyria, trimmed seamless loop and normalized loudness in Audacity, encoded OGG. |
+| Forest theme | `[forest-theme.ogg](../assets/audio/forest-theme.ogg)` | Music | Sound + Audacity + FFmpeg | Generated an original base loop with Sound, trimmed seamless loop and normalized loudness in Audacity, encoded OGG. |
 
 - **`docs/architecture.md`:** High-level system architecture, tech stack, asset pipeline, CLI design, and version-preservation mechanism. Update whenever architecture changes.
 - **`docs/research/`:** Every `/deep-research` output (geography, mythology, culture, history, gameplay preferences), also uploaded via `art add --kind research`.
