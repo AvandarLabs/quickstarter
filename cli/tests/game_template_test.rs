@@ -138,7 +138,10 @@ fn game_template_bundles_the_local_make_game_v0_skill() {
     for file in [
         "SKILL.md",
         "references/deliverables-and-ops.md",
+        "references/free-assets.md",
         "references/production-quality.md",
+        "scripts/free_assets.py",
+        "scripts/test_free_assets.py",
     ] {
         let source_path =
             format!("templates/project-types/game/files/.agents/skills/make-game-v0/{file}");
