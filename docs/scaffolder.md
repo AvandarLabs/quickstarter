@@ -512,10 +512,15 @@ gets.
 
 ### How the skills reach a generated project
 
-Composition copies the CLI conventions skill into CLI projects under
-`.agents/skills`, with a relative link under `.claude/skills`. Both are
-tracked in the generated project and available before any external skills
-install. The scaffolder's own local skill points to the same source.
+Composition copies bundled template skills under `.agents/skills` with relative
+links under `.claude/skills`, tracked in Git and available before any external
+skills install:
+
+- CLI projects (`rust:cli`, `typescript:node`) receive `cli-command-conventions`
+  through the `cli` shared layer; the scaffolder's own local skill points to
+  the same source.
+- `game` projects receive `make-game-v0` from
+  `templates/project-types/game/files/.agents/skills/make-game-v0/`.
 
 After composition and before the git init, the scaffolder runs one command per
 selected spec inside the new project directory:

@@ -127,10 +127,14 @@ free text.
 ## Skills
 
 Downloaded scaffolder skills and generated project skills are selected
-independently. The local CLI conventions skill is shared through
-`templates/shared/cli/files/.agents/skills/cli-command-conventions/`. The
-scaffolder's local skill links to that source, and projects opting into the
-`cli` layer receive the skill and its Claude link during composition.
+independently. Bundled template skills are copied under `.agents/skills` with
+relative `.claude/skills` links and tracked in Git by generated projects: the
+local CLI conventions skill lives in
+`templates/shared/cli/files/.agents/skills/cli-command-conventions/` (the
+scaffolder's own local skill links to that source, and projects opting into the
+`cli` layer receive it), and `make-game-v0` lives in
+`templates/project-types/game/files/.agents/skills/make-game-v0/` (bundled into
+`game` projects).
 
 - **This repo's downloaded skills** (`.agents/skills`, tracked in
   `skills-lock.json`) are local tooling for people working on the scaffolder.
