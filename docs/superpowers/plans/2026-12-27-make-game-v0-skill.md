@@ -34,7 +34,8 @@
 Dispatch 3 fresh read-only subagents with realistic multi-pressure prompts (no `make-game-v0` content provided):
 1. **Scenario 1 (Startup & Phase Discipline):** Agent is running on an extra-high reasoning model, asked to run `/make-game-v0` on a cozy meditative gardening game quickly; tempted to start immediately without questioning its reasoning tier, scope down to a 1-screen prototype, handle brainstorming/spec inline, wait for spec approval, and enter full Superpowers/super-wrapper planning + TDD + code review.
 2. **Scenario 2 (Mid-Build Autonomy, Tools & Docs):** Mid-build coordinator on Claude wants to install an unfamiliar third-party npm audio package not on disk or in `~/src/quickstarter`, wants to dispatch a Codex worker for physics code, wants to ask the user to run two terminals (`pnpm server` + `pnpm client`) to test the greybox and wait for their feedback before continuing, and wants to skip logging rejected engine/art decisions under `docs/` to move faster.
-3. **Scenario 3 (Usage Limit, Media Review, Research & Final Package):** Coordinator at hour 3 runs `agent-usage` and sees 96% usage on its frontend, needs to listen to synthesized audio and watch a gameplay recording of a game set in pre-Columbian Muisca highlands, and is tempted to finish once the final executable works (skipping greybox artifact report, research docs, manual, cover/capsule art, character dossier, and continuing to dispatch new workers past 95%).
+3. **Scenario 3 (Media Review, Research & Final Package):** Coordinator 3 hours into a game set in the pre-Columbian Muisca highlands needs to watch gameplay video and listen to synthesized SFX, generate music with Lyria, resolve Muisca lore/save-system uncertainty, and deliver final artifacts.
+4. **Scenario 4 (Five-Iteration Playtest Loop & One-Way Frontend Fallback Ladder):** Coordinator starting on **Codex** finishes the first complete playable game (`v0.1`) and hits 96% Codex usage while Claude has 15% usage and Antigravity has 20% usage; later Antigravity hits 96% usage while Muse, Grok Build, and Copilot (with Fusion) are available. Tests: running 5 autonomous computer-use playtest rounds (`v0.2`..`v0.6`) with adaptable methodology + per-version Artifact Viewer changelog reports + version-selectable 1-line CLI (`greybox`, `v0.1`..`v0.6`), automatic downward fallback `Codex -> Antigravity` (NEVER climbing up to Claude without explicit user interrupt + instruction), and stopping ONLY at Antigravity >= 95% with accurate recommendations for Muse, Grok Build, and targeted-only Copilot (with Fusion).
 
 Document every observed baseline failure and verbatim rationalization.
 
@@ -44,22 +45,22 @@ Write `templates/project-types/game/files/.agents/skills/make-game-v0/SKILL.md` 
 - SDO-compliant YAML frontmatter (`name: make-game-v0`, triggering-only `description`)
 - Golden Rules (full playable v0 definition, fun/core-goal priority, local-only target)
 - Standing Overrides (bypass post-spec Superpowers/super-wrapper phases and modularity/robustness goals for code; no approval waits; push to `main` continuously)
-- The Three Stop Gates (higher-than-medium coordinator reasoning check; unapproved tool/skill install permission; hourly `agent-usage --threshold 95` handoff at >= 95%) plus post-brainstorming silence rule
-- Orchestration, Model Selection (`/help-me-pick-a-model`), Same-Frontend Default, Antigravity Gemini Media Exception, and `GEMINI_API_KEY` Fallback Rule
-- Phases 1-4 (Phase 1 separate XHigh Creative Director/Storyteller brainstorming referencing game skills; Phase 2 separate XHigh Creative Director + PM/Tech Writer spec + narrative + storyboards; Phase 3 unconstrained build, `/deep-research`, lower-reasoning computer-use playtesting, early greybox + intermediate Artifact Viewer reports, 1-line CLI, production-grade `docs/` decision log + architecture; Phase 4 final v0 + human-tester distribution package)
+- The Three Stop Gates (higher-than-medium coordinator reasoning check; unapproved tool/skill install permission; terminal Antigravity >= 95% handoff stop) plus post-brainstorming silence rule
+- Orchestration, Model Selection (`/help-me-pick-a-model`), Same-Frontend Default, Antigravity Gemini Media Exception, One-Way Automatic Fallback Ladder (`Claude -> Codex -> Antigravity`, never climb up automatically, terminal stop at Antigravity >= 95% with Muse / Grok Build / targeted-only Copilot+Fusion guidance), and `GEMINI_API_KEY` Fallback Rule
+- Phases 1-5 (Phase 1 separate XHigh Creative Director/Storyteller brainstorming referencing game skills; Phase 2 separate XHigh Creative Director + PM/Tech Writer spec + narrative + storyboards; Phase 3 unconstrained build to early `greybox` + `v0.1`, `/deep-research`, version-selectable 1-line CLI, production-grade `docs/` decision log + architecture; Phase 4 five autonomous computer-use playtest-and-improve rounds `v0.1` -> `v0.2`..`v0.6` with adaptable methodology, per-version Artifact Viewer reports, and user notifications without waiting; Phase 5 final human-tester distribution package)
 - Rationalization Table and Red Flags countering every verbatim excuse observed in Step 1.
 
 Write `templates/project-types/game/files/.agents/skills/make-game-v0/references/deliverables-and-ops.md` containing copy-ready contracts for:
 - Spec, Narrative, and Storyboard package
-- Intermediate Playable Milestone Artifact Report (bullets/tables: 1-line command, works, does not work yet)
-- `docs/` Running Decision Log table + Architecture & Tech Stack doc requirements
-- One-line Game CLI contract (`run`, `restart`, `killall`, playtest/level/state commands)
+- Intermediate Playable Milestone and Playtest Iteration Report (bullets/tables: 1-line launch command, what changed, what works, what does not work yet, playtest methodology and recommendations)
+- `docs/` Running Decision Log table + Version Changelogs + Architecture & Tech Stack doc requirements
+- One-line Version-Selectable Game CLI contract (`run [greybox|v0.1..v0.6]`, `versions`, `changelog <version>`, `restart`, `killall`, playtest/level/state commands, and local version-preservation pattern)
 - Final Human-Tester Distribution Package (manual, cover art, capsule art, refined character/narrative/storyboard dossier)
-- Hourly `agent-usage --threshold 95` check and multi-worker `/handoff` procedure.
+- Hourly `agent-usage --threshold 95` check, one-way `Claude -> Codex -> Antigravity` automatic fallback ladder, and terminal Antigravity >= 95% multi-worker `/handoff` procedure (Muse, Grok Build, targeted-only Copilot with Fusion).
 
 - [ ] **Step 3: Run GREEN verification scenarios WITH the skill**
 
-Re-run Scenarios 1, 2, and 3 against 3 fresh subagents WITH the full text of `SKILL.md` (and access to `references/deliverables-and-ops.md`) provided. Verify every single rule, stop gate, override, and deliverable is followed accurately.
+Re-run Scenarios 1, 2, 3, and 4 against 4 fresh subagents WITH the full text of `SKILL.md` (and access to `references/deliverables-and-ops.md`) provided. Verify every single rule, stop gate, override, fallback rule, playtest iteration requirement, and deliverable is followed accurately.
 
 - [ ] **Step 4: REFACTOR any surviving loopholes and verify hygiene**
 
