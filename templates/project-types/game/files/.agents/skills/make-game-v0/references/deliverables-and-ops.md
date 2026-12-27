@@ -82,6 +82,29 @@ Documentation is the ONE technical deliverable maintained to production software
 - **`docs/research/`:** Every `/deep-research` output (geography, mythology, culture, history, gameplay preferences), also uploaded via `art add --kind research`.
 - **`docs/versions/`:** Per-version playtest findings and changelogs (one file per build, starting with `greybox.md` and `v0.1.md`).
 
+### Paid API cost ledger
+
+Keep `docs/api-costs.md` current from the first potentially billable request.
+Add or update a row as soon as usage is known. Ask delegated workers to supply
+the same fields. Group comparable calls as a batch when the total usage and
+purpose are clear. Include retries and failures when they may incur a charge.
+
+| Date (UTC) | Provider / API / model | Purpose | Usage and units | Cost and currency | Status / evidence |
+| --- | --- | --- | --- | --- | --- |
+| YYYY-MM-DD | Provider / endpoint / model | Asset or task | Requests, tokens, images, seconds, or provider units | Amount and currency, or unknown | Confirmed, estimated, or unknown, plus nonsensitive evidence |
+
+- **Confirmed** uses an attributable provider receipt, billing export, or
+  request cost. **Estimated** records the measured units, rate source and
+  date, and how the amount was calculated. **Unknown** covers missing usage,
+  rate, billing access, or account attribution. Keep unknowns out of the
+  numerical totals and state how many entries remain unpriced.
+- Exclude subscription-covered usage. When coverage is uncertain, keep the
+  row marked unknown until the billing channel is verified.
+- Show confirmed and estimated subtotals separately by provider and currency.
+  Reconcile against available provider billing at each milestone and final
+  handoff. Replace estimates when the same charge is confirmed to avoid
+  double counting. Never commit credentials, account secrets, or raw invoices.
+
 ## 5. Skill Curation, Repo-Local MCPs, API Keys, and Supply-Chain Time Gate
 
 - **After choosing language and stack:**
@@ -127,7 +150,7 @@ Use the final verified build after Phase 4. Verify all items exist, are committe
 | User manual | `docs/manual.md` (+ Artifact Viewer) | Controls, gameplay loop, objectives, accessibility/settings, and 1-line CLI usage. |
 | Cover art and capsule art | `assets/marketing/` (or `docs/art/`) | High-resolution vertical/square cover art plus horizontal store/library capsule art. |
 | Artistic and narrative dossier | `docs/art-and-narrative-dossier.md` (+ Artifact Viewer) | Refined key characters, world/setting guide, complete narrative, and polished storyboards ready for real human testers. |
-| Production `docs/` | `docs/decisions.md`, `docs/assets.md`, `docs/architecture.md`, `docs/research/`, `docs/versions/` | Complete, current, zero stale descriptions; includes embedded visual asset previews, audio paths, and tool/language/engine/framework rationale. |
+| Production `docs/` | `docs/decisions.md`, `docs/assets.md`, `docs/architecture.md`, `docs/api-costs.md`, `docs/research/`, `docs/versions/` | Complete, current, zero stale descriptions; includes embedded visual asset previews, audio paths, and tool/language/engine/framework rationale. |
 
 ## 7. Hourly `agent-usage` Check and Multi-Worker Handoff
 
