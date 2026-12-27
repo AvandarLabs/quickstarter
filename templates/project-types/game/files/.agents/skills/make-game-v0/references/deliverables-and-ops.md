@@ -12,6 +12,8 @@ Save in `docs/` and upload the Markdown to Artifact Viewer (`art add`).
 | `docs/narrative.md` | World, setting, premise, key characters (motivations, arcs, visual/voice notes), story beats from opening to ending, and dialogue/tone guidelines. |
 | `docs/storyboards.md` | Scene-by-scene visual and interactive storyboards covering opening, core gameplay moments, climactic beats, and ending (ASCII/Mermaid/generated concept frames). |
 
+**Working title rule:** If the repo directory has a clearly WIP name, you may choose a fitting working title without asking approval. Define it in one clearly named global constant (for example `GAME_TITLE`) used everywhere in code/UI/CLI, keep doc and art title references easy to locate, log the chosen title in `docs/decisions.md`, and record the constant's file path in `docs/architecture.md` so the user can swap in an official release title cleanly later.
+
 ## 2. One-Line Version-Selectable Game CLI
 
 Users never open multiple terminals or run multi-step commands. Use a community runner (`just`, `pnpm`) when natural for the stack, or provide an executable `./game` CLI wrapper at the repo root.

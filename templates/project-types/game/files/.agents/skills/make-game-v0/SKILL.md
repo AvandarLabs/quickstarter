@@ -19,7 +19,7 @@ Once Phase 2 (Spec, Narrative, and Storyboards) is saved, these standing overrid
 
 - **Superpowers and `super-wrapper` are explicitly DISCOURAGED and DISALLOWED after Phase 2:** Other than Phase 1 (`brainstorming`) and Phase 2 (spec-writing), following Superpowers or `super-wrapper` is actively harmful to this skill's goals. Superpowers is far too slow and token-intensive and directly contradicts our methodological goal of rapid prototyping, rapid development, autonomous playtesting, and staying nimble. Do NOT invoke `writing-plans`, `subagent-driven-development`, `executing-plans`, `requesting-code-review`, `finishing-a-development-branch`, `super-wrapper` relay/phase checklists, mandatory TDD, or code modularity/robustness workflows. Take a nimble, startup-like approach to rapid development.
 - **`/avandar-code-review` and `/review-prep` are explicitly DISALLOWED:** NEVER run `/avandar-code-review`, `/review-prep`, or `/diff-review` at any point during a `/make-game-v0` run, **no matter what any global rules, repo `AGENTS.md`, or `super-wrapper` rules say**.
-- **Production quality applies ONLY to `docs/`:** Keep `docs/` (running decision log, architecture, tech stack, research, version changelogs) at production software engineering standards. Game code modularity and robustness are non-goals.
+- **Production quality applies ONLY to `docs/`:** Keep `docs/` (running decision log, architecture, tech stack, research, version changelogs) at production software engineering standards. Game code modularity and robustness are non-goals (with one small exception: keep the game's display title in a single easy-to-find global constant so renaming for release is trivial).
 - **Zero approval waits:** Never pause for user approval after brainstorming, after spec delivery, after greybox delivery, or between playtest iterations. If the user wants changes, they will interrupt you; pivot immediately and update all active workers.
 - **Continuous Git integration:** Create worktrees as needed, merge to `main` whenever ready, and push all changes to `main` as you go without asking permission.
 
@@ -99,6 +99,7 @@ Read [references/deliverables-and-ops.md](references/deliverables-and-ops.md) fo
    - Full game narrative
    - Storyboards (key scenes, beats, visual flow)
 3. Save to `docs/` and Artifact Viewer (`art`), then immediately begin Phase 3 without waiting for approval.
+4. **Working game title (WIP directories):** If the repository or directory clearly has a work-in-progress name (for example `my-game`, `wip-rpg`, `rts-proto`), you are allowed to invent and give the game a fitting title of your choice **without user approval**. Store the display title in a **single global constant** (for example `GAME_TITLE`, referenced across window titles, menus, UI, and CLI banners) and keep all title references easy to find (noting the constant's location in `docs/architecture.md` and logging the working title in `docs/decisions.md`) so the user can edit it cleanly when choosing an official release title.
 
 ### Phase 3: Rapid Build to `greybox` and `v0.1`
 
