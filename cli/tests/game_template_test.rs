@@ -131,29 +131,29 @@ fn game_selects_general_game_skills_and_adds_each_capabilitys_specs() {
 #[test]
 fn game_template_bundles_the_local_make_game_v0_skill() {
     let root = repo_root();
-    let temp = tempfile::tempdir().unwrap();
-    let dest = temp.path().join("game");
-    compose_project(GAME, &[], &dest);
+    let temporary_root = tempfile::tempdir().unwrap();
+    let game_destination = temporary_root.path().join("game");
+    compose_project(GAME, &[], &game_destination);
 
     for file in ["SKILL.md", "references/deliverables-and-ops.md"] {
         let source_path =
             format!("templates/project-types/game/files/.agents/skills/make-game-v0/{file}");
         let expected = read(&root, &source_path);
         let skill_path = format!(".agents/skills/make-game-v0/{file}");
-        assert_eq!(read(&dest, &skill_path), expected);
+        assert_eq!(read(&game_destination, &skill_path), expected);
         let claude_path = format!(".claude/skills/make-game-v0/{file}");
-        assert_eq!(read(&dest, &claude_path), expected);
+        assert_eq!(read(&game_destination, &claude_path), expected);
     }
 
     assert!(
-        std::fs::symlink_metadata(dest.join(".claude/skills/make-game-v0"))
+        std::fs::symlink_metadata(game_destination.join(".claude/skills/make-game-v0"))
             .unwrap()
             .file_type()
             .is_symlink()
     );
-    assert!(read(&dest, "AGENTS.md").contains(".agents/skills/make-game-v0/SKILL.md"));
+    assert!(read(&game_destination, "AGENTS.md").contains(".agents/skills/make-game-v0/SKILL.md"));
 
-    let gitignore = read(&dest, ".gitignore");
+    let gitignore = read(&game_destination, ".gitignore");
     assert!(gitignore.contains("!/.agents/skills/make-game-v0/"));
     assert!(gitignore.contains("!/.claude/skills/make-game-v0"));
 
@@ -162,10 +162,12 @@ fn game_template_bundles_the_local_make_game_v0_skill() {
         ("typescript:node", &["single-package"][..]),
         ("rust:cli", &[][..]),
     ] {
-        let other = temp.path().join(project_type.replace(':', "-"));
-        compose_project(project_type, capabilities, &other);
+        let other_destination = temporary_root.path().join(project_type.replace(':', "-"));
+        compose_project(project_type, capabilities, &other_destination);
         assert!(
-            !other.join(".agents/skills/make-game-v0").exists(),
+            !other_destination
+                .join(".agents/skills/make-game-v0")
+                .exists(),
             "make-game-v0 leaked into {project_type}"
         );
     }
