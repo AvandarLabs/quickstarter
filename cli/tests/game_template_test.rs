@@ -36,7 +36,7 @@ fn the_game_project_type_composes_bare_and_without_a_manifest() {
     assert!(!dest.join("package.json").exists());
     assert!(!dest.join("Cargo.toml").exists());
     assert!(!dest.join("skills-lock.json").exists());
-    assert!(!dest.join(".agents").exists());
+    assert!(!dest.join(".agents/skills/cli-command-conventions").exists());
 
     let agents = read(&dest, "AGENTS.md");
     assert!(agents.contains("npx skills list"));
@@ -125,5 +125,48 @@ fn game_selects_general_game_skills_and_adds_each_capabilitys_specs() {
         "gamedev-skills/awesome-gamedev-agent-skills/skills/workflows/steam-publish",
     ] {
         assert!(full_specs.contains(&expected.to_string()), "missing {expected}");
+    }
+}
+
+#[test]
+fn game_template_bundles_the_local_make_game_v0_skill() {
+    let root = repo_root();
+    let temp = tempfile::tempdir().unwrap();
+    let dest = temp.path().join("game");
+    compose_project(GAME, &[], &dest);
+
+    for file in ["SKILL.md", "references/deliverables-and-ops.md"] {
+        let source_path =
+            format!("templates/project-types/game/files/.agents/skills/make-game-v0/{file}");
+        let expected = read(&root, &source_path);
+        let skill_path = format!(".agents/skills/make-game-v0/{file}");
+        assert_eq!(read(&dest, &skill_path), expected);
+        let claude_path = format!(".claude/skills/make-game-v0/{file}");
+        assert_eq!(read(&dest, &claude_path), expected);
+    }
+
+    assert!(
+        std::fs::symlink_metadata(dest.join(".claude/skills/make-game-v0"))
+            .unwrap()
+            .file_type()
+            .is_symlink()
+    );
+    assert!(read(&dest, "AGENTS.md").contains(".agents/skills/make-game-v0/SKILL.md"));
+
+    let gitignore = read(&dest, ".gitignore");
+    assert!(gitignore.contains("!/.agents/skills/make-game-v0/"));
+    assert!(gitignore.contains("!/.claude/skills/make-game-v0"));
+
+    for (project_type, capabilities) in [
+        ("typescript:web", &["single-package", "tanstack-router"][..]),
+        ("typescript:node", &["single-package"][..]),
+        ("rust:cli", &[][..]),
+    ] {
+        let other = temp.path().join(project_type.replace(':', "-"));
+        compose_project(project_type, capabilities, &other);
+        assert!(
+            !other.join(".agents/skills/make-game-v0").exists(),
+            "make-game-v0 leaked into {project_type}"
+        );
     }
 }

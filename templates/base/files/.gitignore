@@ -18,14 +18,16 @@ logs
 .env
 .env.local*
 
-# Downloaded skills are restored from skills-lock.json. When present, the
-# bundled CLI skill and its Claude link travel with the project in Git.
+# Downloaded skills are restored from skills-lock.json. When present, bundled
+# template skills and their Claude links travel with the project in Git.
 /.agents/*
 !/.agents/skills/
 /.agents/skills/*
 !/.agents/skills/cli-command-conventions/
+!/.agents/skills/make-game-v0/
 /.claude/skills/*
 !/.claude/skills/cli-command-conventions
+!/.claude/skills/make-game-v0
 # Ignore only Impeccable's generated Claude agents.
 .claude/agents/impeccable-*.md
 .claude/settings.local.json

@@ -44,9 +44,10 @@ Let each manager maintain its own per-frontend symlinks and copies.
 ## What git tracks
 
 Git tracks `skills-lock.json` for downloaded skills. Their installed files
-and Impeccable's generated Claude agents are ignored. CLI templates also
-track the bundled `cli-command-conventions` skill in `.agents/skills/` and its
-link in `.claude/skills/`. It is available as soon as the project is cloned.
+and Impeccable's generated Claude agents are ignored. Templates with bundled
+skills (`cli-command-conventions` on CLI templates, `make-game-v0` on `game`)
+also track those directories in `.agents/skills/` and their links in
+`.claude/skills/`, so they are available as soon as the project is cloned.
 
 Installing restores the set of downloaded skills recorded in the lock:
 
