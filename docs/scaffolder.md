@@ -16,18 +16,20 @@ change is O(1), and adding a choice is additive rather than multiplicative.
 
 A generated repo carries **tags**, and a tag is one of two types.
 
-A **project type** is the tag every project has exactly one of. Its key is
-`<language>:<product>`, and it decides the build system, the files the project
-starts from, and the skills that come with the language. A **capability** is a
-library or framework layered on top, and a project has any number of them.
+A **project type** is the tag every project has exactly one of. Stack-specific
+project types use a `<language>:<product>` key, while a stack-agnostic one
+(`game`) uses a plain key; it decides the build system (if any), the files the
+project starts from, and the skills that come with the project type. A
+**capability** is a library, framework, or skill bundle layered on top, and a
+project has any number of them.
 
 | | Project type | Capability |
 | --- | --- | --- |
 | Per project | exactly one | zero or more |
-| Key | `<language>:<product>` | a plain name |
+| Key | `<language>:<product>` (or plain name when stack-agnostic) | a plain name |
 | Declared in | `project-types/<slug>/` | `capabilities/<slug>/` |
-| Decides | build system, starting files, language skills | one library |
-| Today | `typescript:web`, `typescript:node`, `rust:cli` | `tanstack-router`, `tanstack-start`, `single-package`, `monorepo`, `rust-tui` |
+| Decides | build system, starting files, base skills | one library or skill bundle |
+| Today | `typescript:web`, `typescript:node`, `rust:cli`, `game` | `tanstack-router`, `tanstack-start`, `single-package`, `monorepo`, `rust-tui`, `blender`, `pixijs`, `ui-sound-design`, `steam` |
 
 Which combinations are legal is declared data, not code. A capability names the
 `projectTypes` and the `languages` it fits (an empty list restricts nothing)
@@ -50,7 +52,9 @@ router ("Which TanStack?"). `single-package` and `monorepo` fit both TypeScript
 project types and exclude each other, so every TypeScript project picks a
 layout ("Which layout?"). `rust-tui` requires `rust:cli` and excludes nothing,
 so a Rust project is offered it as an optional extra rather than made to
-choose.
+choose. `blender`, `pixijs`, `ui-sound-design`, and `steam` all require `game`
+and exclude nothing, so a game project is offered all four together as an
+optional `MultiSelect` checklist.
 
 A slug is a directory name (`rust-cli`) and a key is the tag id (`rust:cli`).
 They differ because a key carries a `:`, which a directory name cannot, so the
@@ -111,10 +115,12 @@ templates/
   its project type owns.
 
 A layer may leave any part out. A capability with no `files/` is a manifest
-fragment and a token or two; every capability today ships both, `rust-tui`
-being a `Cargo.toml` fragment plus the whole `src/tui/` it owns. A project type
-that ships neither manifest composes with none at all, because a language whose
-build system has no manifest must not be handed an empty file.
+fragment, a token or two, or a pure skill bundle (`blender`, `pixijs`,
+`ui-sound-design`, and `steam` ship only `capability.json` and their
+`skills-manifest.json` entries); `rust-tui` ships a `Cargo.toml` fragment plus
+the whole `src/tui/` it owns. A project type that ships neither manifest
+(`game` today) composes with none at all, because a project with no
+pre-selected build system must not be handed an empty manifest.
 
 ## Composition techniques
 
@@ -474,7 +480,10 @@ then each chosen capability's list in order, each spec kept at its first
 position so it is installed once. `typescript:web` brings the TypeScript, web
 testing, and Mantine skills; `rust:cli` brings the Rust set; `rust-tui` brings
 the two ratatui and TUI-design skills, which only a project that chose it has
-any use for. Both TanStack capabilities currently bring none of their own,
+any use for; `game` brings the general video game skills (`create-game-assets`,
+`game-feel`, `games-agency-as-art`), and its optional capabilities (`blender`,
+`pixijs`, `ui-sound-design`, `steam`) layer on stack- and pipeline-specific
+game skills. Both TanStack capabilities currently bring none of their own,
 which is a normal state for a tag: the entry has to exist so an undeclared tag
 is caught, and an empty list says the tag adds nothing.
 
@@ -587,6 +596,7 @@ dependency.
 | --- | --- | --- |
 | `typescript:web`, `typescript:node` | `pnpm skills:update` | `scripts` in the TypeScript language layer's `package.json` |
 | `rust:cli` | `just skills-update` | the `justfile` at the project root |
+| `game` | `./scripts/skills/update-skills.sh` | run directly (no task runner wrapper) |
 
 Rust has no built-in task registry, which is exactly why `just` and
 `cargo xtask` exist. `just` is the choice here: it is itself a Rust tool

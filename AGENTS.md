@@ -12,15 +12,17 @@ Read [`docs/scaffolder.md`](docs/scaffolder.md) before changing composition
 behavior.
 
 A generated repo carries **tags** of two types: exactly one **project type**
-(`typescript:web`, `typescript:node`, `rust:cli`), which decides the build
-system, the starting files, and the language's skills, plus any number of
-**capabilities** (`tanstack-router`, `tanstack-start`, `single-package`,
-`monorepo`, `rust-tui`) layered on top. Which
+(`typescript:web`, `typescript:node`, `rust:cli`, `game`), which decides the
+build system (if any), the starting files, and the base skills, plus any number
+of **capabilities** (`tanstack-router`, `tanstack-start`, `single-package`,
+`monorepo`, `rust-tui`, `blender`, `pixijs`, `ui-sound-design`, `steam`)
+layered on top. Which
 combinations are legal is declared by the tags themselves (`projectTypes`,
 `languages`, `conflictsWith`) and read by `cli/src/catalog/`, never hardcoded.
 Capabilities that exclude one another form a choice group, and a group that
 fits the chosen project type is a required choice; one that excludes nothing is
-an optional extra (`rust-tui` on `rust:cli`).
+an optional extra (`rust-tui` on `rust:cli`, and `blender`, `pixijs`,
+`ui-sound-design`, and `steam` on `game`).
 
 A project is composed with four techniques:
 
@@ -157,7 +159,8 @@ token, so its own `scripts/skills/update-skills.sh` can update them the same
 way. Another self-installing skill means teaching
 `cli/src/skills/commands.rs` about it and that script how to update it. A new
 project type wires that one script to its own task runner (`pnpm skills:update`
-from the TypeScript language layer, `just skills-update` on `rust:cli`).
+from the TypeScript language layer, `just skills-update` on `rust:cli`), or
+runs `./scripts/skills/update-skills.sh` directly when it has none (`game`).
 
 `cli/tests/skills_manifest_test.rs` guards the manifest's invariants: every
 spec well formed and unique, a non-empty `global`, and the tags the manifest
