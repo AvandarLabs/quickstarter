@@ -75,10 +75,10 @@ fn game_capabilities_are_all_optional_and_scoped_only_to_game() {
             .into_iter()
             .map(|one| one.key.as_str())
             .collect();
-        for game_cap in [BLENDER, PIXIJS, UI_SOUND_DESIGN, STEAM] {
+        for game_capability in [BLENDER, PIXIJS, UI_SOUND_DESIGN, STEAM] {
             assert!(
-                !keys.contains(&game_cap),
-                "'{game_cap}' leaked onto '{}'",
+                !keys.contains(&game_capability),
+                "'{game_capability}' leaked onto '{}'",
                 project_type.key
             );
         }
