@@ -79,12 +79,26 @@ Documentation is the ONE technical deliverable maintained to production software
 - **`docs/research/`:** Every `/deep-research` output (geography, mythology, culture, history, gameplay preferences), also uploaded via `art add --kind research`.
 - **`docs/versions/`:** Per-version playtest findings and changelogs (`greybox.md`, `v0.1.md` .. `v0.6.md`).
 
-## 5. Skill Curation, Repo-Local MCPs, and Supply-Chain Time Gate
+## 5. Skill Curation, Repo-Local MCPs, API Keys, and Supply-Chain Time Gate
 
 - **After choosing language and stack:**
   1. Inspect `~/src/quickstarter` (`skills-manifest.json` and `templates/`) and install ONLY skills that actively help your chosen language/stack (avoid token bloat).
   2. Prune unused skills (`npx skills remove <name>` or delete unused bundled/installed skills you do not need) to keep inventory and system prompt lean; reinstall later only if needed.
 - **Repo-local MCP servers:** Configure MCP servers strictly inside repo-local config (for example `.mcp.json`) and repo-local environments. NEVER modify global user/frontend MCP configs.
+- **Global API keys and `.env.local` (specialized model jobs ONLY):**
+  - Run `jpsyx keys list` to discover all globally configured keys with masked values (including `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPEN_ROUTER_API_KEY`).
+  - Allowed ONLY for specific specialized model tasks where a model is uniquely better suited (music/Lyria, voice, image, specialized OpenRouter dialogue/narrative generation, targeted creative passes; consult `/help-me-pick-a-model` when unsure). **NEVER** use API keys as a usage replacement for development or coding agents.
+  - Copy needed keys silently into gitignored `.env.local` without printing values to conversation:
+    ```sh
+    # From current shell environment (prints nothing, POSIX-safe):
+    for key in GEMINI_API_KEY OPEN_ROUTER_API_KEY; do
+      value="$(printenv "$key" 2>/dev/null || true)"
+      [ -n "$value" ] && printf '%s=%s\n' "$key" "$value" >> .env.local
+    done
+    # Or silently from jpsyx keys without echoing to stdout:
+    jpsyx keys get OPEN_ROUTER_API_KEY | sed 's/^export //' >> .env.local
+    ```
+  - **NEVER** run `cat .env.local`, `echo $API_KEY`, bare `jpsyx keys get NAME`, or `env` into the conversation. Verify presence with key-name-only checks such as `cut -d= -f1 .env.local`.
 - **Supply-Chain Time Gate checklist (every new package, binary, skill, or MCP not already on this machine or in `~/src/quickstarter`):**
   - **JS/TS (`pnpm`):** Add `minimumReleaseAge: 10080` (7 days, in minutes) to `pnpm-workspace.yaml` before installing dependencies.
   - **Python (`uv`):** Pass `--exclude-newer <YYYY-MM-DD>` set to at least 7 days before today.
