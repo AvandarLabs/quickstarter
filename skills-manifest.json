@@ -76,6 +76,11 @@
       "actionbook/rust-skills/skills/rust-trait-explorer",
       "actionbook/rust-skills/skills/unsafe-checker",
       "leonardomso/rust-skills"
+    ],
+    "game": [
+      "gamedev-skills/awesome-gamedev-agent-skills/skills/disciplines/create-game-assets",
+      "gamedev-skills/awesome-gamedev-agent-skills/skills/disciplines/game-feel",
+      "mpsuesser/book-skills/games-agency-as-art"
     ]
   },
   "capabilities": {
@@ -86,6 +91,21 @@
       "hyperb1iss/hyperskills/skills/tui-design"
     ],
     "single-package": [],
-    "monorepo": []
+    "monorepo": [],
+    "blender": [
+      "roble3/cc-blender-skill/plugin/skills/blender-modeling",
+      "roble3/cc-blender-skill/plugin/skills/blender-rendering",
+      "roble3/cc-blender-skill/plugin/skills/orthographic-registration",
+      "roble3/cc-blender-skill/plugin/skills/text-to-blender"
+    ],
+    "pixijs": [
+      "pixijs/pixijs-skills/skills/pixijs"
+    ],
+    "ui-sound-design": [
+      "dannyjpwilliams/ui-sound-design-skill/skills/ui-sound-design"
+    ],
+    "steam": [
+      "gamedev-skills/awesome-gamedev-agent-skills/skills/workflows/steam-publish"
+    ]
   }
 }

@@ -2,13 +2,14 @@
 //! authoring mistakes such as an unfilled `{{TOKEN}}` or a misfiled layer.
 //! `template_root` is the repository root, one level above this crate.
 
-use std::path::{Path, PathBuf};
+#[path = "support/real_templates.rs"]
+mod real_templates;
 
-use quickstarter::catalog::{self, Catalog, Selection, compatibility, groups};
-use quickstarter::compose::{self, ComposePlan};
-use quickstarter::skills::commands;
-use quickstarter::skills::install;
+use std::path::Path;
+
+use quickstarter::catalog::{self, Catalog, compatibility, groups};
 use quickstarter::skills::manifest;
+use real_templates::{assert_no_unfilled_tokens, catalog, compose_project, read, repo_root};
 
 /// The project type of the web app.
 const WEB: &str = "typescript:web";
@@ -19,6 +20,9 @@ const NODE: &str = "typescript:node";
 /// The project type of the command-line tool.
 const RUST: &str = "rust:cli";
 
+/// The project type of the video game template.
+const GAME: &str = "game";
+
 /// The two capabilities a web app chooses between.
 const ROUTER: &str = "tanstack-router";
 const START: &str = "tanstack-start";
@@ -27,80 +31,9 @@ const START: &str = "tanstack-start";
 const SINGLE: &str = "single-package";
 const MONOREPO: &str = "monorepo";
 
-fn repo_root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .unwrap()
-        .to_path_buf()
-}
-
-fn catalog() -> Catalog {
-    catalog::discover(&repo_root().join("templates")).unwrap()
-}
-
-/// The selection a user's answers would produce, validated by the same code
-/// the CLI uses.
-fn selection<'catalog>(
-    catalog: &'catalog Catalog,
-    project_type_key: &str,
-    capability_keys: &[&str],
-) -> Selection<'catalog> {
-    let project_type = catalog
-        .project_types
-        .iter()
-        .find(|one| one.key == project_type_key)
-        .unwrap_or_else(|| panic!("the templates declare no '{project_type_key}' project type"));
-    let keys: Vec<String> = capability_keys.iter().map(|key| (*key).to_string()).collect();
-    Selection::resolve(project_type, &keys, &catalog.capabilities).unwrap()
-}
-
-/// Composes one combination of real tags into `dest`, exactly as a run does.
-fn compose_project(project_type_key: &str, capability_keys: &[&str], dest: &Path) {
-    let root = repo_root();
-    let catalog = catalog();
-    let selection = selection(&catalog, project_type_key, capability_keys);
-
-    // The real run selects the skills first, because the templates carry a
-    // token naming the ones that install themselves.
-    let specs =
-        install::select_specs(&root, &selection.project_type.key, &selection.capability_keys())
-            .unwrap();
-    let mut extra_tokens = compose::tokens::Tokens::new();
-    extra_tokens.insert(
-        "SELF_INSTALLING_SKILLS".to_string(),
-        commands::self_installing_skill_names(&specs).join(" "),
-    );
-
-    let plan = ComposePlan {
-        template_root: &root,
-        project_type: selection.project_type,
-        capabilities: &selection.capabilities,
-        project_name: "Demo App",
-        package_name: "demo-app",
-        extra_tokens,
-    };
-    compose::compose(&plan, dest).unwrap();
-}
-
 /// The composed `package.json` of a project.
 fn manifest_of(dest: &Path) -> serde_json::Value {
     serde_json::from_str(&std::fs::read_to_string(dest.join("package.json")).unwrap()).unwrap()
-}
-
-/// Fails if any composed text file still contains an unfilled `{{TOKEN}}`.
-fn assert_no_unfilled_tokens(dir: &Path) {
-    for entry in std::fs::read_dir(dir).unwrap() {
-        let path = entry.unwrap().path();
-        let meta = std::fs::symlink_metadata(&path).unwrap();
-        if meta.file_type().is_symlink() {
-            continue;
-        }
-        if meta.is_dir() {
-            assert_no_unfilled_tokens(&path);
-        } else if let Ok(text) = std::fs::read_to_string(&path) {
-            assert!(!text.contains("{{"), "unfilled token in {}", path.display());
-        }
-    }
 }
 
 #[test]
@@ -215,10 +148,6 @@ fn every_capability_composes_cleanly_with_every_project_type_it_fits() {
 /// The composed `package.json` in `dir`, relative to the project.
 fn manifest_in(dest: &Path, dir: &str) -> serde_json::Value {
     manifest_of(&dest.join(dir))
-}
-
-fn read(dest: &Path, path: &str) -> String {
-    std::fs::read_to_string(dest.join(path)).unwrap_or_else(|_| panic!("{path} is missing"))
 }
 
 #[test]
@@ -442,9 +371,13 @@ fn the_web_project_type_gets_the_skills_tooling() {
 
 #[test]
 fn every_project_type_can_update_all_of_its_skills_with_one_script() {
-    for (project_type, capabilities) in
-        [(WEB, vec![SINGLE, ROUTER]), (NODE, vec![SINGLE]), (NODE, vec![MONOREPO]), (RUST, vec![])]
-    {
+    for (project_type, capabilities) in [
+        (WEB, vec![SINGLE, ROUTER]),
+        (NODE, vec![SINGLE]),
+        (NODE, vec![MONOREPO]),
+        (RUST, vec![]),
+        (GAME, vec![]),
+    ] {
         let temp = tempfile::tempdir().unwrap();
         let dest = temp.path().join("app");
         compose_project(project_type, &capabilities, &dest);

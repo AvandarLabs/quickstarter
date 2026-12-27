@@ -1,0 +1,10 @@
+{
+  "key": "blender",
+  "name": "Blender (3D)",
+  "description": "3D modeling, rendering, and orthographic registration via Blender MCP.",
+  "order": 1,
+  "projectTypes": [
+    "game"
+  ],
+  "conflictsWith": []
+}

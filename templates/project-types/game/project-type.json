@@ -1,0 +1,23 @@
+{
+  "key": "game",
+  "name": "Game",
+  "description": "An empty, stack-agnostic video game repository pre-filled with game development agent skills.",
+  "language": "language-agnostic",
+  "order": 4,
+  "tokens": {
+    "STACK_SUMMARY": "- This repository starts as a language- and engine-agnostic video game project\n  template, pre-loaded with agent skills for game development.\n- No language, runtime, engine, or build manifest is pre-selected. Update this\n  section once you choose your stack.",
+    "STACK_DESCRIPTION": "A video game project scaffolded with game development agent skills. Choose your\nengine, language, and tooling as you build, and document them here and in\n`AGENTS.md`.",
+    "PROJECT_TYPE_RULES": "- No language or engine rules yet. Add stack-specific rules under `docs/rules/`\n  once you choose your engine and language.",
+    "BUILD_TEST_BLOCK": "No build system or test runner is configured yet. Document your engine, build,\ntest, and lint commands here once you choose a stack.",
+    "PROJECT_TYPE_IGNORES": "",
+    "SKILLS_LIST_COMMAND": "npx skills list",
+    "SKILLS_INSTALL_COMMAND": "npx --yes skills experimental_install",
+    "SKILLS_UPDATE_COMMAND": "./scripts/skills/update-skills.sh",
+    "SKILLS_RESTORE_NOTE": "`npx --yes skills experimental_install` restores them after a clone.",
+    "NEXT_STEPS": "npx skills list                   # see the installed agent skills\n./scripts/skills/update-skills.sh # update agent skills to the latest",
+    "EXTRA_RULES": "",
+    "LANGUAGE_RULES": "",
+    "LANGUAGE_IGNORES": "",
+    "LAYOUT_RULES": ""
+  }
+}

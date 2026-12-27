@@ -1,0 +1,10 @@
+{
+  "key": "pixijs",
+  "name": "PixiJS (2D Web)",
+  "description": "2D WebGL/WebGPU/Canvas game rendering with PixiJS v8.",
+  "order": 2,
+  "projectTypes": [
+    "game"
+  ],
+  "conflictsWith": []
+}

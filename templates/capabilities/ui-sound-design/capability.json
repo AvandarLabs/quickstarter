@@ -1,0 +1,10 @@
+{
+  "key": "ui-sound-design",
+  "name": "UI sound design (Web Audio)",
+  "description": "Programmatic UI sound synthesis with Web Audio API and Tone.js.",
+  "order": 3,
+  "projectTypes": [
+    "game"
+  ],
+  "conflictsWith": []
+}

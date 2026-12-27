@@ -1,0 +1,10 @@
+{
+  "key": "steam",
+  "name": "Steam publishing",
+  "description": "Steamworks and SteamPipe release workflow (depots, steamcmd, store review).",
+  "order": 4,
+  "projectTypes": [
+    "game"
+  ],
+  "conflictsWith": []
+}
