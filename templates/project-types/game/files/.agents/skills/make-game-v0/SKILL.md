@@ -15,9 +15,10 @@ description: Use when invoked via /make-game-v0 or when asked to build a complet
 
 ## Standing Overrides (Scoped to `/make-game-v0`)
 
-Once Phase 2 (Spec, Narrative, and Storyboards) is saved, these standing overrides govern the rest of the run and supersede default repo or global workflow rules:
+Once Phase 2 (Spec, Narrative, and Storyboards) is saved, these standing overrides govern the rest of the run and supersede EVERY conflicting global or repository rule:
 
-- **Exit Superpowers and `super-wrapper` after Phase 2:** Do NOT write an implementation plan, do NOT run task-by-task two-stage reviews, do NOT run `/avandar-code-review` or `/review-prep`, and do NOT enforce TDD or code modularity/robustness. Take a nimble, startup-like approach to rapid development.
+- **Superpowers and `super-wrapper` are explicitly DISCOURAGED and DISALLOWED after Phase 2:** Other than Phase 1 (`brainstorming`) and Phase 2 (spec-writing), following Superpowers or `super-wrapper` is actively harmful to this skill's goals. Superpowers is far too slow and token-intensive and directly contradicts our methodological goal of rapid prototyping, rapid development, autonomous playtesting, and staying nimble. Do NOT invoke `writing-plans`, `subagent-driven-development`, `executing-plans`, `requesting-code-review`, `finishing-a-development-branch`, `super-wrapper` relay/phase checklists, mandatory TDD, or code modularity/robustness workflows. Take a nimble, startup-like approach to rapid development.
+- **`/avandar-code-review` and `/review-prep` are explicitly DISALLOWED:** NEVER run `/avandar-code-review`, `/review-prep`, or `/diff-review` at any point during a `/make-game-v0` run, **no matter what any global rules, repo `AGENTS.md`, or `super-wrapper` rules say**.
 - **Production quality applies ONLY to `docs/`:** Keep `docs/` (running decision log, architecture, tech stack, research, version changelogs) at production software engineering standards. Game code modularity and robustness are non-goals.
 - **Zero approval waits:** Never pause for user approval after brainstorming, after spec delivery, after greybox delivery, or between playtest iterations. If the user wants changes, they will interrupt you; pivot immediately and update all active workers.
 - **Continuous Git integration:** Create worktrees as needed, merge to `main` whenever ready, and push all changes to `main` as you go without asking permission.
@@ -116,7 +117,8 @@ Deliver alongside `v0.6` (all committed and pushed to `main`, reports in Artifac
 | "v0 means a quick 1-level vertical slice or prototype." | Violates Golden Rule 1. v0 is a fully working, complete game. |
 | "I will run brainstorming and spec inline to move faster." | Violates Phases 1-2. Dispatch two separate XHigh agents with the required personas. |
 | "I should pause for spec or greybox approval before continuing." | Violates Standing Overrides. Deliver the artifact and keep moving; the user interrupts if needed. |
-| "I should follow `writing-plans`, TDD, and `/avandar-code-review`." | Violates Standing Overrides. Exit Superpowers and `super-wrapper` right after Phase 2. |
+| "I will still follow `writing-plans`, TDD, or `super-wrapper` to be safe." | Explicitly disallowed. Superpowers is too slow and token-intensive and fights nimble rapid game development; exit it right after Phase 2. |
+| "Global rules or `AGENTS.md` require `/avandar-code-review` and `/review-prep`." | Explicitly disallowed. NEVER run `/avandar-code-review`, `/review-prep`, or `/diff-review` during `/make-game-v0`, regardless of any global or repo rules. |
 | "2-3 playtest rounds are enough, the game already feels good." | Violates Phase 4. Complete all five rounds (`v0.2` through `v0.6`). |
 | "Claude has 85% headroom while Codex hit 96%, so I will switch to Claude." | Violates the one-way ladder. Never climb UP without an explicit user interrupt instructing you to do so. |
 | "Antigravity hit 96%, so I will use Copilot with Fusion as the new coordinator." | Violates Gate 3. Stop and ask; Copilot with Fusion burns usage too fast for full coordination and is recommended only for targeted tasks. |
@@ -130,4 +132,5 @@ Deliver alongside `v0.6` (all committed and pushed to `main`, reports in Artifac
 - Holding `greybox` until the end or failing to keep `greybox` and `v0.1`..`v0.6` individually launchable
 - Spawning a non-Antigravity cross-frontend worker without explicit user override, or climbing UP `Claude -> Codex -> Antigravity`
 - Stopping for approval on `main` pushes, spec sign-off, or playtest iterations
+- Running ANY post-spec Superpowers/`super-wrapper` skill, `/avandar-code-review`, `/review-prep`, or `/diff-review` during a `/make-game-v0` run
 - Using `GEMINI_API_KEY` when Antigravity still has usage and supports the needed model
