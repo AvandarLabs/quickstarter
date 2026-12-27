@@ -1,0 +1,120 @@
+# `/make-game-v0` Skill Design Spec
+
+## Goal
+
+Add a bundled `make-game-v0` agent skill (`SKILL.md` plus `references/deliverables-and-ops.md`) to quickstarter's `game` project type so every newly scaffolded video game repository ships with an end-to-end, autonomous rapid game-building workflow for creating a fully playable local v0 game.
+
+## Non-goals
+
+- No Rust production CLI changes (`cli/src/` untouched).
+- No changes to `skills-manifest.json` (`make-game-v0` is a bundled template skill tracked in Git, mirroring `cli-command-conventions`).
+- No changes to non-game project types (`typescript:web`, `typescript:node`, `rust:cli`), except that `templates/base/files/.gitignore` carries harmless un-ignore entries for bundled template skills (the existing pattern used by `cli-command-conventions`).
+- No deployment, hosting, or store-publishing guidance inside `make-game-v0`: local execution on the user's machine is the sole runtime target.
+
+## Skill Architecture and Content
+
+### Location and layout
+
+```text
+templates/project-types/game/files/
+├── .agents/
+│   └── skills/
+│       └── make-game-v0/
+│           ├── SKILL.md
+│           └── references/
+│               └── deliverables-and-ops.md
+└── .claude/
+    └── skills/
+        └── make-game-v0 -> ../../.agents/skills/make-game-v0
+```
+
+### Frontmatter and discovery (`SKILL.md`)
+
+- `name`: `make-game-v0`
+- `description`: third-person, starting with `"Use when..."`, describing triggering conditions ONLY (never summarizing the workflow, per `writing-skills` SDO rules):
+  `Use when invoked via /make-game-v0 or asked to autonomously build a complete, playable local v0 video game from an idea.`
+
+### Core sections in `SKILL.md`
+
+Every hard constraint, override, stop gate, routing rule, and deliverable requirement lives inline in `SKILL.md` so an agent reading `SKILL.md` alone cannot miss a rule. Detailed templates and checklists live in `references/deliverables-and-ops.md`.
+
+1. **Golden Rules:**
+   - **Definition of v0:** "v0" is NOT a proof of concept or throwaway prototype. It is a **fully working version of the game**, a complete manifestation of the user's vision to the best of the team's ability. It is called v0 only because it skips structured phased user reviews, maintainability/robustness hardening, and formal QA.
+   - **Top priority:** Execute the user's vision and make the game **fun**. If the game explicitly aims for a non-traditional experiential goal (for example meditative, calming, therapeutic, or psychological), substitute that core goal for "fun" everywhere.
+   - **Local-only target:** The full game must run locally on the user's machine with no deployment required; production deployment and store launch are explicit non-goals.
+
+2. **Standing Overrides (scoped strictly to a `/make-game-v0` run):**
+   - **Post-spec freedom:** After Phase 2 (Spec, Narrative, and Storyboards) completes, do NOT follow the rest of the Superpowers or `super-wrapper` workflow (skip implementation-plan gates, task-by-task two-stage spec/quality reviews, `/avandar-code-review`, `/review-prep`, and mandatory TDD unless helpful). Modularity, robustness, and production engineering practices for game code are explicit non-goals; documentation under `docs/` is the sole technical deliverable held to production standards.
+   - **No approval waits:** Do NOT pause for approvals at the end of brainstorming, after spec delivery, after greybox delivery, or during implementation. If the user has feedback or direction changes, they will interrupt the coordinator, who pivots and informs active workers.
+   - **Continuous Git integration:** Create worktrees as needed for parallel workers or methodology, merge to `main` whenever ready, and push all changes to `main` as you go without asking for permission.
+
+3. **The Three Stop Gates (the ONLY times to pause and ask the user):**
+   - **Gate 1 - Coordinator reasoning check (before starting):** The coordinator MUST be a **medium-reasoning** agent. If started on a higher-reasoning model or effort, STOP immediately before taking any action and ask the user if they are sure they want to continue with a higher-reasoning coordinator.
+   - **Gate 2 - Unapproved tools or skills:** You may freely use any tool already installed on the machine (check `~/src/jpsyx/jpsyx-configs/packages.yaml` for the full manifest, including Blender, Audacity, ffmpeg, just, etc.), any already-available skill (including computer-use skills such as `orca-computer-use`, `agent-browser`, `playwright-skill`), any skill already available in another local repo on this computer (check `~/src/quickstarter` and its `skills-manifest.json` as the canonical catalog), plus Lyria (`GEMINI_API_KEY`) and voice generation models. Before installing ANY new tool or skill not already on this computer or in `~/src/quickstarter`, STOP and ask the user for permission.
+   - **Gate 3 - Hourly frontend usage limit (>= 95%):** Run `agent-usage --threshold 95` every hour. Once your coordinator frontend reaches at least **95%**, STOP dispatching new workers, inform the user, and recommend a target frontend with available headroom. If the user agrees, perform `/handoff` and move all active workers to the new frontend so the handed-off agent becomes the new coordinator.
+   - **Post-brainstorming silence rule:** Once Phase 1 brainstorming Q&A finishes, ask the user NO further questions except Gates 2 and 3 above.
+
+4. **Orchestration, Model Routing, and Frontend Policy:**
+   - Spawn subagents or `/orchestration` workers freely; match reasoning tier to task complexity (extra-high for creative direction, spec writing, and hard architecture/systems; medium/high for core building and modeling/audio; lower reasoning for playtesting, simple fixes, and monitoring).
+   - Use knowledge of your own frontend and model classes; whenever unsure which model fits a task, run `/help-me-pick-a-model`.
+   - **Same-frontend default:** Keep all `/orchestration` workers on the coordinator's frontend (Claude, Codex, Antigravity, etc.).
+   - **Built-in Gemini media exception:** For tasks requiring strong video-watching or sound-listening capabilities, always allow spawning Gemini agents on **Antigravity** via `/orchestration`. Only dispatch other frontends if the user explicitly overrides the same-frontend rule.
+   - **Gemini dispatch priority:** Always dispatch Gemini via `/orchestration` on Antigravity first. Fall back to the globally available `GEMINI_API_KEY` ONLY when Antigravity is out of usage or when calling a model not available through Antigravity (for example Lyria for music creation).
+
+5. **End-to-End Execution Phases:**
+   - **Phase 1 - Brainstorming (Superpowers `brainstorming`):** Dispatch a **separate extra-high reasoning agent** explicitly given the persona of an **expert storyteller and video game creative director**. Reference the repo's installed game skills (`games-agency-as-art`, `game-feel`, `create-game-assets`, and any capability skills) to ask targeted questions about mechanics, game feel, and **especially the story**, offering active creative suggestions to flesh out the idea. When Q&A finishes, proceed directly to Phase 2 without waiting for sign-off.
+   - **Phase 2 - Spec, Narrative, and Storyboards:** Dispatch **another separate extra-high reasoning agent** with the same expert storyteller + video game creative director persona **plus** project management and technical writing expertise. Deliver three components together: (1) product and game design spec, (2) full game narrative, and (3) storyboards. Save to `docs/` and Artifact Viewer (`art`), then move straight into Phase 3 without waiting for approval.
+   - **Phase 3 - Rapid Build, Grounded Research, and Playtesting:**
+     - Complete freedom over language, game engine, 3D/sprite tools, audio tools (Blender, Audacity, Lyria, voice models).
+     - Use `/deep-research` whenever the game draws on real geography, mythologies, cultures, history, societies, or social contexts, or when uncertain about gameplay/player preferences. Save every research report to both `docs/` and Artifact Viewer (`art add --kind research`).
+     - Build a **1-line CLI** from the start (`just`/`pnpm` if community-standard for the chosen stack, else a dedicated `game` CLI with `game run`, `game restart`, `game killall`, plus playtest helpers for jumping to levels or setting state/settings). Users must never open multiple terminals or run multi-step commands.
+     - Conduct ALL playtesting autonomously with computer-use skills (`orca-computer-use`, `agent-browser`, etc.) on **lower-reasoning agents** (using Antigravity Gemini when visually/aurally reviewing gameplay video or sound).
+     - Deliver an **early playable greyboxed version** as soon as the core loop runs (never hold it until the end). For the greybox and every playable milestone (even one level), publish a concise Artifact Viewer report (`art add --kind report`, bullets/tables only, no long prose) listing exact 1-line run commands, what works, and what does not work yet; continue building without waiting for feedback.
+     - Maintain production-grade `docs/` continuously: a running decision log of ALL decisions (technical, artistic, narrative, audio, UX) with rejected alternatives, plus current architecture and tech stack docs.
+     - Push changes to `main` continuously; check `agent-usage --threshold 95` hourly.
+   - **Phase 4 - Final v0 & Tester Distribution Package:**
+     - Verify both working local games (greybox build + final v0 build) run via 1-line commands.
+     - Deliver the human-tester distribution package (saved in repo + Artifact Viewer where appropriate): user manual, game cover art, capsule art, and refined character/world/narrative/storyboard artistic dossier.
+     - Publish final playable Artifact Viewer report with exact 1-line commands and verification summary.
+
+6. **Rationalization Table and Red Flags:**
+   - Populated and hardened from `writing-skills` RED-GREEN-REFACTOR baseline pressure testing (targeting high-reasoning coordinator inertia, "just a prototype" shortcutting, waiting for spec/greybox approval, slipping into Superpowers/super-wrapper post-spec rituals, skipping decision-log docs, cross-frontend drift, multi-terminal launch instructions, and skipped `agent-usage` checks).
+
+### Companion Reference (`references/deliverables-and-ops.md`)
+
+Contains concise, copy-ready contracts referenced from `SKILL.md`:
+- Spec, Narrative, and Storyboard package structure
+- Intermediate Playable Milestone Artifact Report template (table/bullet format)
+- `docs/` Running Decision Log table format and Architecture doc checklist
+- One-line Game CLI command matrix (`run`, `restart`, `killall`, greybox/level/state flags)
+- Final Human-Tester Distribution Package checklist (manual, cover art, capsule art, refined character/narrative dossier)
+- Hourly `agent-usage --threshold 95` check and multi-worker `/handoff` checklist
+
+## Quickstarter Template Integration
+
+1. **Bundle the skill in `game`:** Add `templates/project-types/game/files/.agents/skills/make-game-v0/{SKILL.md,references/deliverables-and-ops.md}` and relative symlink `templates/project-types/game/files/.claude/skills/make-game-v0 -> ../../.agents/skills/make-game-v0`.
+2. **Link in `game` project rules (`templates/project-types/game/project-type.json`):** Update `PROJECT_TYPE_RULES` to point to `.agents/skills/make-game-v0/SKILL.md` for building a full local playable v0.
+3. **Un-ignore in `templates/base/files/.gitignore`:** Add `!/.agents/skills/make-game-v0/` and `!/.claude/skills/make-game-v0` right beside the `cli-command-conventions` exceptions, updating the comment to cover bundled template skills.
+4. **Update `templates/base/files/docs/skills.md`:** Update "What git tracks" to note that templates with bundled skills (`cli-command-conventions` on CLI templates, `make-game-v0` on `game`) track those directories in `.agents/skills/` and their `.claude/skills/` links in Git.
+5. **Update integration tests (`cli/tests/game_template_test.rs` and `cli/tests/real_templates_test.rs`):**
+   - Update `the_game_project_type_composes_bare_and_without_a_manifest` (previously asserting `!.agents` exists) and add a dedicated test verifying `game` bundles `.agents/skills/make-game-v0/{SKILL.md,references/deliverables-and-ops.md}`, preserves the `.claude/skills/make-game-v0` symlink, references it in `AGENTS.md`, un-ignores it in `.gitignore`, does NOT bundle `cli-command-conventions`, and that non-game project types (`typescript:web`, `typescript:node`, `rust:cli`) do NOT receive `make-game-v0`.
+6. **Update scaffolder docs (`docs/scaffolder.md` and `AGENTS.md`):** Document the bundled `make-game-v0` skill alongside `cli-command-conventions`.
+
+## Skill-TDD Verification Plan (`writing-skills`)
+
+Before authoring `SKILL.md` or `references/deliverables-and-ops.md`, follow `writing-skills` RED-GREEN-REFACTOR:
+
+1. **RED (Baseline without skill):** Run 3 realistic multi-pressure scenarios against fresh subagents (without `make-game-v0` loaded) testing:
+   - Scenario 1: Coordinator started on high/xhigh reasoning asked to build a game v0 quickly (tests coordinator reasoning stop gate, full-game vs prototype definition, separate XHigh brainstorm/spec personas, no post-spec approval wait, and skipping post-spec Superpowers rituals).
+   - Scenario 2: Mid-build pressure with an unapproved external tool temptation, cross-frontend temptation, multi-terminal server+client setup, and temptation to skip `docs/` decision logs and wait for greybox feedback.
+   - Scenario 3: Long-running session hitting 96% frontend usage while needing audio/video review and cultural/mythological worldbuilding (tests `agent-usage` >= 95% stop-and-handoff gate, Antigravity Gemini media exception + `GEMINI_API_KEY` fallback rule, `/deep-research` + Artifact Viewer persistence, and final tester package deliverables).
+2. **GREEN (Author minimal skill + companion reference):** Write `SKILL.md` and `references/deliverables-and-ops.md` directly countering observed baseline failures using matched guidance forms (prohibitions + rationalization table for discipline failures; positive recipes/contracts for output shapes; observable conditionals for gates). Re-run all 3 scenarios WITH the skill and confirm full compliance.
+3. **REFACTOR (Close loopholes):** Address any surviving edge-case rationalizations observed in GREEN and re-verify.
+4. **Repository verification:** Run `cargo test --manifest-path cli/Cargo.toml` and `cargo clippy --manifest-path cli/Cargo.toml --all-targets -- -D warnings`, confirm zero em dashes and zero personal absolute paths.
+
+## Decisions
+
+| ID and scope | Question and options | Recommended and why | User chose | Rejected alternatives | Followed recommendation? | Rationale and impact |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1, skill hosting | Where should `make-game-v0` live and how should `game` repos receive it? Options: (1) Bundle in `quickstarter` under `templates/project-types/game/files/.agents/skills/make-game-v0/`; (2) Host in `jpsyx/agent-skills` and add to `skills-manifest.json` under `projectTypes.game`; (3) Personal global skill in `jpsyx-configs`. | Option 1: self-contained in `quickstarter`, matches `cli-command-conventions`, needs no cross-repo publish before scaffolding works. | Option 1: bundle in `quickstarter` (`templates/project-types/game/files/.agents/skills/make-game-v0/`). | Option 2 (`jpsyx/agent-skills` + `skills-manifest.json`); Option 3 (personal global skill in `jpsyx-configs`). | Yes | Skill ships directly inside `templates/project-types/game/files/` with `.claude/skills/make-game-v0` link and `.gitignore` exception. |
+| G1, skill layout | Which skill layout and `.gitignore` wiring to use? Options: (A) Focused `SKILL.md` + 1 companion `references/deliverables-and-ops.md`, un-ignore in `base/.gitignore`; (B) Single self-contained `SKILL.md`, un-ignore in `base/.gitignore`; (C) Multi-file phase split + new `.gitignore` seam across all project types. | Approach A: keeps hard gates crisp in `SKILL.md`, templates clean in one companion file, and mirrors `cli-command-conventions` cleanly. | Approach A: `SKILL.md` + `references/deliverables-and-ops.md`, bundled in `game`. | Approach B (single self-contained `SKILL.md`); Approach C (multi-file phase split + new `.gitignore` seam). | Yes | Establishes the two-file skill structure and keeps existing non-game `project-type.json` files untouched. |
