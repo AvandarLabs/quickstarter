@@ -21,8 +21,8 @@ Users never open multiple terminals or run multi-step commands. Use a community 
 | Command | Behavior |
 | --- | --- |
 | `game run` (or `just run`) | Launch the latest working version in one command (starts any needed local services automatically and cleans up on exit). |
-| `game run greybox` / `game run v0.1` .. `game run v0.6` | Launch any preserved milestone version on demand in one command. |
-| `game versions` | List all available launchable versions (`greybox`, `v0.1`..`v0.6`) with one-line summaries and changelog paths. |
+| `game run greybox` / `game run <version>` | Launch any preserved milestone version on demand in one command. |
+| `game versions` | List all available launchable versions (`greybox` and every numbered milestone) with one-line summaries and changelog paths. |
 | `game changelog <version>` | Print what changed in that version. |
 | `game restart` | Cleanly restart the running game instance. |
 | `game killall` | Terminate all lingering game or local helper processes. |
@@ -30,11 +30,11 @@ Users never open multiple terminals or run multi-step commands. Use a community 
 
 ### Preserving Every Milestone Version Locally
 
-Before starting improvements for the next version, tag the commit (`greybox`, `v0.1`, `v0.2`, ..., `v0.6`) and snapshot its runnable bundle (or manage cached detached worktrees/builds under a gitignored `.game-versions/<tag>/` directory) so `game run <version>` always works offline in one command without disturbing `main`.
+Before starting improvements for the next version, tag the commit (`greybox`, `v0.1`, and each subsequent build) and snapshot its runnable bundle (or manage cached detached worktrees/builds under a gitignored `.game-versions/<tag>/` directory) so `game run <version>` always works offline in one command without disturbing `main`.
 
 ## 3. Intermediate Milestone and Playtest Iteration Reports
 
-Publish a report to `docs/versions/<version>.md` AND Artifact Viewer (`art add --kind report`) whenever `greybox`, any intermediate playable level, `v0.1`, or playtest rounds `v0.2` through `v0.6` finish. Notify the user immediately and continue without waiting for feedback.
+Publish a report to `docs/versions/<version>.md` AND Artifact Viewer (`art add --kind report`) whenever `greybox`, any intermediate playable level, `v0.1`, or a playtest round finishes. Notify the user immediately and follow the Phase 4 reassessment before starting another round.
 
 ```markdown
 # <Game Name> - <version> Playable Report
@@ -56,8 +56,9 @@ Publish a report to `docs/versions/<version>.md` AND Artifact Viewer (`art add -
 | --- | --- | --- |
 | <area> | <honest gap> | <next version / round> |
 
-## Recommendations carried into next round (v0.1-v0.5)
-- <prioritized actionable improvements for the next version>
+## Final reassessment or next round
+- **Playtest evidence:** <what affected enjoyment, pacing, or emotional reward>
+- **Next round or final reassessment:** <worthwhile question or change to test, or evidence for stopping and what to preserve or simplify>
 ```
 
 ## 4. Production-Grade `docs/` Standards
@@ -79,7 +80,7 @@ Documentation is the ONE technical deliverable maintained to production software
 
 - **`docs/architecture.md`:** High-level system architecture, tech stack, asset pipeline, CLI design, and version-preservation mechanism. Update whenever architecture changes.
 - **`docs/research/`:** Every `/deep-research` output (geography, mythology, culture, history, gameplay preferences), also uploaded via `art add --kind research`.
-- **`docs/versions/`:** Per-version playtest findings and changelogs (`greybox.md`, `v0.1.md` .. `v0.6.md`).
+- **`docs/versions/`:** Per-version playtest findings and changelogs (one file per build, starting with `greybox.md` and `v0.1.md`).
 
 ## 5. Skill Curation, Repo-Local MCPs, API Keys, and Supply-Chain Time Gate
 
@@ -116,13 +117,13 @@ Documentation is the ONE technical deliverable maintained to production software
   - **Safety audit:** Check maintainer identity, adoption, license, and install/execution code (`postinstall`, `SKILL.md` commands, MCP source) before installing; pin exact versions in lockfiles.
   - If a needed tool fails the time gate or looks sketchy, choose an older vetted version/alternative or trigger Gate 2 and ask the user.
 
-## 6. Final Human-Tester Distribution Package (with `v0.6`)
+## 6. Final Human-Tester Distribution Package
 
-Verify all items exist, are committed and pushed to `main`, and user-facing docs are published in Artifact Viewer:
+Use the final verified build after Phase 4. Verify all items exist, are committed and pushed to `main`, and user-facing docs are published in Artifact Viewer:
 
 | Deliverable | Location | Contents |
 | --- | --- | --- |
-| Playable versions (`greybox`, `v0.1`..`v0.6`) | Launchable via `game run <version>` | Every milestone runs locally in one command with matching `docs/versions/<version>.md`. |
+| Playable versions (`greybox` and every numbered milestone) | Launchable via `game run <version>` | Every milestone runs locally in one command with matching `docs/versions/<version>.md`. |
 | User manual | `docs/manual.md` (+ Artifact Viewer) | Controls, gameplay loop, objectives, accessibility/settings, and 1-line CLI usage. |
 | Cover art and capsule art | `assets/marketing/` (or `docs/art/`) | High-resolution vertical/square cover art plus horizontal store/library capsule art. |
 | Artistic and narrative dossier | `docs/art-and-narrative-dossier.md` (+ Artifact Viewer) | Refined key characters, world/setting guide, complete narrative, and polished storyboards ready for real human testers. |

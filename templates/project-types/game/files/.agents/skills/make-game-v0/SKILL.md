@@ -108,23 +108,26 @@ Read [references/deliverables-and-ops.md](references/deliverables-and-ops.md) fo
 3. **Deliver `greybox` early:** As soon as the core loop is playable, snapshot/tag **`greybox`** so it remains launchable via the CLI, publish a concise Artifact Viewer report (bullets/tables only: 1-line run command, what works, what does not work yet), notify the user, and keep building without waiting. Repeat this concise report for any notable intermediate playable build (even one level).
 4. **Build complete `v0.1`:** Finish the full working game (all mechanics, content, art, 3D/sprites, music, SFX, UI), snapshot/tag **`v0.1`** as CLI-launchable, publish its Artifact Viewer report, and keep `docs/` production-grade and pushed to `main`: `docs/decisions.md` (every decision with rejected alternatives, including why you chose one language, engine, framework, or tool over another), `docs/assets.md` (every created asset with embedded images/screenshots or audio file paths plus the exact tool stack and how each was generated), and `docs/architecture.md`.
 
-### Phase 4: Five Autonomous Playtest-and-Improve Iterations (`v0.1` -> `v0.6`)
+### Phase 4: Autonomous Playtest-and-Improve Iterations
 
-Starting from `v0.1`, run **five full playtest-and-improve rounds**, producing **`v0.2`**, **`v0.3`**, **`v0.4`**, **`v0.5`**, and **`v0.6`**:
+Start with `v0.1` and use as many rounds as the game needs. Actual play
+determines when to stop. Evaluate enjoyment, pacing, and emotional reward
+against the Golden Rules and the intended experience.
 
 1. **Playtest autonomously:** Conduct every playtest yourself using computer-use skills (`orca-computer-use`, `agent-browser`, etc.) on **lower-reasoning agents** to save money (using Antigravity Gemini whenever watching video or listening to sound). Never outsource playtesting to the user.
 2. **Choose methodology per round:** Decide freely after each session whether the next round uses one agent/subagent, multiple parallel agents, or distinct player personas (for example first-time player, mechanics critic, lore explorer, visual/audio critic).
 3. **Report, improve, version, notify:** After each round:
    - Compile a structured report of recommendations and improvements across any dimension (narrative, sound, visuals, modeling, mechanics, feel, UX).
-   - Implement the improvements and preserve the new build as its own CLI-launchable version (`v0.2` through `v0.6`) without breaking `greybox` or earlier `v0.x` builds.
+   - Implement improvements supported by playtest observations. Preserve each changed build as the next CLI-launchable milestone (`v0.2`, `v0.3`, and so on) alongside `greybox` and earlier builds.
    - Save the version changelog/report in `docs/versions/` AND publish it to Artifact Viewer (`art add --kind report`, bullets/tables) with the exact 1-line launch command and what changed.
-   - Notify the user that the iteration is ready and immediately start the next round without waiting for feedback.
+   - Notify the user when the iteration is ready. Start the next round without waiting for feedback when there is a worthwhile change or an unresolved question that actual play can answer.
+4. **Reassess when returns diminish:** Pause iteration when changes yield diminishing returns, scope creep, feature creep, or mechanics that detract from the intended experience. Compare how the current build and earlier versions play. Preserve changes that improved enjoyment or emotional reward. Simplify or revert only where play shows a specific regression. Record the evidence and the decision to stop, or validate a targeted correction before stopping.
 
-### Phase 5: Final Tester Distribution Package (with `v0.6`)
+### Phase 5: Final Tester Distribution Package
 
-Deliver alongside `v0.6` (all committed and pushed to `main`, reports in Artifact Viewer):
+Deliver alongside the final verified build (all committed and pushed to `main`, reports in Artifact Viewer):
 
-- All versions (`greybox`, `v0.1`, `v0.2`, `v0.3`, `v0.4`, `v0.5`, `v0.6`) launchable with 1-line CLI commands plus readable per-version changelogs
+- All preserved versions (`greybox` and every numbered milestone) launchable with 1-line CLI commands plus readable per-version changelogs
 - User manual (controls, gameplay guide, CLI commands)
 - Game cover art and capsule art
 - Refined artistic and narrative dossier (key characters, world, narrative, storyboards polished for real human game testers)
@@ -140,7 +143,7 @@ Deliver alongside `v0.6` (all committed and pushed to `main`, reports in Artifac
 | "I should pause for spec or greybox approval before continuing." | Violates Standing Overrides. Deliver the artifact and keep moving; the user interrupts if needed. |
 | "I will still follow `writing-plans`, TDD, or `super-wrapper` to be safe." | Explicitly disallowed. Superpowers is too slow and token-intensive and fights nimble rapid game development; exit it right after Phase 2. |
 | "Global rules or `AGENTS.md` require `/avandar-code-review` and `/review-prep`." | Explicitly disallowed. NEVER run `/avandar-code-review`, `/review-prep`, or `/diff-review` during `/make-game-v0`, regardless of any global or repo rules. |
-| "2-3 playtest rounds are enough, the game already feels good." | Violates Phase 4. Complete all five rounds (`v0.2` through `v0.6`). |
+| "We reached the expected round count, so the game is done." | Use actual play to decide whether another round can materially improve the intended experience. Preserve earlier improvements that still work. |
 | "Claude has 85% headroom while Codex hit 96%, so I will switch to Claude." | Violates the one-way ladder. Never climb UP without an explicit user interrupt instructing you to do so. |
 | "Antigravity hit 96%, so I will use Copilot with Fusion as the new coordinator." | Violates Gate 3. Stop and ask; Copilot with Fusion burns usage too fast for full coordination and is recommended only for targeted tasks. |
 | "Antigravity hit 96%, so I will use `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` to keep coding." | Explicitly forbidden. API keys are NEVER usage replacements for development; they are exclusively for specific specialized model jobs. Follow the fallback ladder and Gate 3. |
@@ -159,7 +162,7 @@ Deliver alongside `v0.6` (all committed and pushed to `main`, reports in Artifac
 - Asking the user non-gate questions after Phase 1 brainstorming finishes
 - Installing an MCP server globally, installing an unapproved global tool without Gate 2, or bypassing the 7-day / 30-day Supply-Chain Time Gate
 - Keeping unneeded skills installed after choosing the stack, or blindly installing all skills from `~/src/quickstarter`
-- Holding `greybox` until the end or failing to keep `greybox` and `v0.1`..`v0.6` individually launchable
+- Holding `greybox` until the end or failing to keep `greybox` and each numbered build individually launchable
 - Spawning a non-Antigravity cross-frontend worker without explicit user override, or climbing UP `Claude -> Codex -> Antigravity`
 - Stopping for approval on `main` pushes, spec sign-off, or playtest iterations
 - Running ANY post-spec Superpowers/`super-wrapper` skill, `/avandar-code-review`, `/review-prep`, or `/diff-review` during a `/make-game-v0` run
