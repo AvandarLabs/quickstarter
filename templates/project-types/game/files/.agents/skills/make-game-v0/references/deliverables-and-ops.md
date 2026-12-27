@@ -99,6 +99,14 @@ Documentation is the ONE technical deliverable maintained to production software
     jpsyx keys get OPEN_ROUTER_API_KEY | sed 's/^export //' >> .env.local
     ```
   - **NEVER** run `cat .env.local`, `echo $API_KEY`, bare `jpsyx keys get NAME`, or `env` into the conversation. Verify presence with key-name-only checks such as `cut -d= -f1 .env.local`.
+  - **Wrap external API calls in `scripts/`:** Write a reusable script in `scripts/` (for example `scripts/call-openrouter.py` or `scripts/generate-lyria.py`) that loads `.env.local` silently and exposes clean CLI arguments so future subagents never spend turns re-reading API docs.
+- **Deterministic scripts vs. judgment (`scripts/`):**
+
+| Situation | Action |
+| --- | --- |
+| Repeatable deterministic work where writing a script is faster than repeating the task N times (API calls, batch audio/image/sprite/Blender processing, build/test harnesses) | Write a reusable script in `scripts/` and document it in `docs/architecture.md` so all workers reuse it. |
+| High edge-case complexity or entangled creative/human judgment that cannot be cleanly separated from deterministic steps | Stick to direct judgment until the repeatable pattern becomes clear and easy to reason about. |
+
 - **Supply-Chain Time Gate checklist (every new package, binary, skill, or MCP not already on this machine or in `~/src/quickstarter`):**
   - **JS/TS (`pnpm`):** Add `minimumReleaseAge: 10080` (7 days, in minutes) to `pnpm-workspace.yaml` before installing dependencies.
   - **Python (`uv`):** Pass `--exclude-newer <YYYY-MM-DD>` set to at least 7 days before today.
