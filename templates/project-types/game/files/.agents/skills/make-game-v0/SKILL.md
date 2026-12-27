@@ -30,7 +30,7 @@ Once Phase 1 brainstorming Q&A finishes, ask the user **NO further questions** e
 | Gate | Trigger condition | Required action |
 | --- | --- | --- |
 | **1. Coordinator reasoning** | Before starting, the coordinator is running higher than **medium** reasoning. | STOP immediately and ask whether the user is sure they want to continue on a higher-reasoning coordinator instead of switching to medium reasoning. |
-| **2. Unapproved install** | You want to install a tool or skill NOT already on this computer (`~/src/jpsyx/jpsyx-configs/packages.yaml`) and NOT in `~/src/quickstarter`. | STOP and ask permission before installing it. |
+| **2. Unapproved global install or failed supply-chain gate** | You want to install a tool, binary, software, or skill **globally** (outside this repo) that is NOT already on this computer (`~/src/jpsyx/jpsyx-configs/packages.yaml`) and NOT in `~/src/quickstarter`, OR a needed local install fails the Supply-Chain Time Gate / looks sketchy. | STOP and ask permission before installing it. (Repo-local installs that pass the Supply-Chain Time Gate need NO permission; global MCP installs are always disallowed.) |
 | **3. Exhausted fallback ladder** | **Antigravity** (the last automatic fallback) reaches **>= 95%** usage in `agent-usage --threshold 95`. | STOP dispatching new workers, notify the user, recommend a remaining frontend (**Muse** or **Grok Build** for full coordination; **Copilot with Fusion** only for targeted high-value tasks because its usage depletes very fast), and if approved perform `/handoff` and move all workers. |
 
 ## Orchestration, Models, and Frontend Fallback Ladder
@@ -40,7 +40,19 @@ Once Phase 1 brainstorming Q&A finishes, ask the user **NO further questions** e
 - **Same-frontend default:** Keep all `/orchestration` workers on the coordinator's current frontend unless the user explicitly allows other frontends.
 - **Built-in Antigravity Gemini exception:** While coordinating on Claude or Codex, tasks needing strong **video-watching or sound-listening** capabilities may always spawn Gemini agents on **Antigravity** via `/orchestration`.
 - **Gemini dispatch priority:** Always dispatch Gemini through **Antigravity via `/orchestration` first**. Fall back to globally available `GEMINI_API_KEY` ONLY when Antigravity is out of usage OR when calling a model unavailable on Antigravity (for example **Lyria** for music creation).
-- **Pre-approved tools and skills:** Free to use any language, engine, 3D/sprite tool, Blender, Audacity, Lyria (`GEMINI_API_KEY`), voice generation models, any tool listed in `~/src/jpsyx/jpsyx-configs/packages.yaml`, any already-available skill (including computer-use skills such as `orca-computer-use`, `agent-browser`, `playwright-skill`), and any skill already present in other repos on this computer (canonical catalog: `~/src/quickstarter`).
+- **Pre-approved tools, local installs, and MCP servers:**
+  - Free to use any language, engine, 3D/sprite tool, Blender, Audacity, Lyria (`GEMINI_API_KEY`), voice generation models, any tool listed in `~/src/jpsyx/jpsyx-configs/packages.yaml`, and any already-available skill (including computer-use skills such as `orca-computer-use`, `agent-browser`, `playwright-skill`).
+  - **Repo-local installs need NO permission:** If a new tool, binary, software, library, skill, or MCP server can be installed **strictly locally inside this repo**, install it freely without asking, subject to the Supply-Chain Time Gate below. Permission (Gate 2) is required ONLY for **global** installs of tools/skills not on this computer or in `~/src/quickstarter`.
+  - **MCP servers MUST be repo-local:** You may install and configure MCP servers locally for this repo (for example `.mcp.json` and project-local dependencies). **NEVER install or configure MCP servers globally** across frontends.
+- **Selective skill curation and pruning (prevent token bloat):**
+  - Once you choose your programming language and stack, check `~/src/quickstarter` (`skills-manifest.json` and `templates/`) for relevant skills and install **ONLY** the skills that will genuinely help. NEVER blindly install skills and bloat the system prompt or token count.
+  - After locking in your tech stack and tools, **delete/remove any skills in this repo you do not need** so they stop taking up inventory, system prompt, and token space. You can always reinstall a skill later if you discover you need it again.
+- **Supply-Chain Time Gate and safety check (mandatory for every new install):**
+  - Because repo-local installs are pre-authorized, NEVER install packages, binaries, skills, or MCP servers that are too recent or sketchy (not already on this machine or in `~/src/quickstarter`):
+  - **7-day release-age gate (`10080` minutes):** Require every installed version to be published at least **7 days** ago. Enable `minimumReleaseAge: 10080` in `pnpm-workspace.yaml` for JS/TS (or `uv --exclude-newer` for Python, or verify release timestamps on npm/PyPI/crates.io/GitHub Releases before installing).
+  - **30-day new-project gate:** Require newly created packages, skills, or MCP repositories to be at least **30 days old**, unless published by a verified official vendor.
+  - **Provenance and sketchiness check:** Check maintainer reputation, downloads/stars, license, and install/execution surface (`postinstall`, `SKILL.md` commands, MCP server source) for typosquatting, obfuscation, or exfiltration, and pin versions in lockfiles.
+  - If a candidate fails the time gate or looks sketchy, pick an older vetted version or well-established alternative, or STOP and ask the user (Gate 2).
 
 ### Hourly Usage Monitoring and One-Way Fallback Ladder
 
@@ -85,7 +97,7 @@ Read [references/deliverables-and-ops.md](references/deliverables-and-ops.md) fo
 1. **1-line version-selectable CLI first:** Set up single-command execution immediately using a community runner if natural for the stack (`just`, `pnpm`) or a custom `game` CLI (`game run [version]`, `game restart`, `game killall`, plus playtesting commands for jumping to levels or setting state/settings). Users never open multiple terminals or run multi-step commands.
 2. **Grounded research (`/deep-research`):** For games using real geographic locations, mythologies, cultures, histories, societies, or social contexts, or when uncertain about gameplay/player preferences, run `/deep-research` and save findings to BOTH `docs/` and Artifact Viewer (`art add --kind research`).
 3. **Deliver `greybox` early:** As soon as the core loop is playable, snapshot/tag **`greybox`** so it remains launchable via the CLI, publish a concise Artifact Viewer report (bullets/tables only: 1-line run command, what works, what does not work yet), notify the user, and keep building without waiting. Repeat this concise report for any notable intermediate playable build (even one level).
-4. **Build complete `v0.1`:** Finish the full working game (all mechanics, content, art, 3D/sprites, music, SFX, UI), snapshot/tag **`v0.1`** as CLI-launchable, publish its Artifact Viewer report, and keep `docs/` (running decision log with rejected alternatives + architecture/tech stack docs) production-grade and pushed to `main`.
+4. **Build complete `v0.1`:** Finish the full working game (all mechanics, content, art, 3D/sprites, music, SFX, UI), snapshot/tag **`v0.1`** as CLI-launchable, publish its Artifact Viewer report, and keep `docs/` production-grade and pushed to `main`: `docs/decisions.md` (every decision with rejected alternatives, including why you chose one language, engine, framework, or tool over another), `docs/assets.md` (every created asset with embedded images/screenshots or audio file paths plus the exact tool stack and how each was generated), and `docs/architecture.md`.
 
 ### Phase 4: Five Autonomous Playtest-and-Improve Iterations (`v0.1` -> `v0.6`)
 
@@ -107,7 +119,7 @@ Deliver alongside `v0.6` (all committed and pushed to `main`, reports in Artifac
 - User manual (controls, gameplay guide, CLI commands)
 - Game cover art and capsule art
 - Refined artistic and narrative dossier (key characters, world, narrative, storyboards polished for real human game testers)
-- Production-grade `docs/` (complete decision log with rejected alternatives, architecture, tech stack, research)
+- Production-grade `docs/` (complete decision log with rejected alternatives and language/engine/framework/tool rationale, `docs/assets.md` asset and generation-stack catalog with embedded images/screenshots and audio file paths, architecture, tech stack, research)
 
 ## Common Rationalizations
 
@@ -122,13 +134,18 @@ Deliver alongside `v0.6` (all committed and pushed to `main`, reports in Artifac
 | "2-3 playtest rounds are enough, the game already feels good." | Violates Phase 4. Complete all five rounds (`v0.2` through `v0.6`). |
 | "Claude has 85% headroom while Codex hit 96%, so I will switch to Claude." | Violates the one-way ladder. Never climb UP without an explicit user interrupt instructing you to do so. |
 | "Antigravity hit 96%, so I will use Copilot with Fusion as the new coordinator." | Violates Gate 3. Stop and ask; Copilot with Fusion burns usage too fast for full coordination and is recommended only for targeted tasks. |
-| "Rapid prototyping means skipping the `docs/` decision log." | Violates Standing Overrides. `docs/` is the one deliverable held to production software engineering standards. |
+| "Rapid prototyping means skipping the `docs/` decision log or asset log." | Violates Standing Overrides. `docs/` is the one deliverable held to production software engineering standards, including `docs/decisions.md` and `docs/assets.md`. |
+| "I will install every language skill from `~/src/quickstarter` and keep unused game skills just in case." | Bloats token count and system prompt. Install only skills that actively help your chosen language/stack, and delete unused skills once the stack is chosen (reinstall later if needed). |
+| "I can install this MCP server globally so every agent sees it." | Disallowed. MCP servers MUST be installed strictly locally for this repo, never globally. |
+| "This brand-new package/MCP came out yesterday and looks handy, so I will install it locally without asking." | Violates the Supply-Chain Time Gate. Wait for 7-day release age (30-day repo age for new projects), pick a vetted older version/alternative, or stop and ask the user. |
 | "The user can just open two terminals to run server and client." | Violates Phase 3. Every build and version must launch with a single 1-line CLI command. |
 
 ## Red Flags - STOP and Correct
 
 - Running Phase 1+ on a higher-than-medium coordinator without explicit user confirmation
 - Asking the user non-gate questions after Phase 1 brainstorming finishes
+- Installing an MCP server globally, installing an unapproved global tool without Gate 2, or bypassing the 7-day / 30-day Supply-Chain Time Gate
+- Keeping unneeded skills installed after choosing the stack, or blindly installing all skills from `~/src/quickstarter`
 - Holding `greybox` until the end or failing to keep `greybox` and `v0.1`..`v0.6` individually launchable
 - Spawning a non-Antigravity cross-frontend worker without explicit user override, or climbing UP `Claude -> Codex -> Antigravity`
 - Stopping for approval on `main` pushes, spec sign-off, or playtest iterations

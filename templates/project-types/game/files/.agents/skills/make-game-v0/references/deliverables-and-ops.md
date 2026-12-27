@@ -60,19 +60,39 @@ Publish a report to `docs/versions/<version>.md` AND Artifact Viewer (`art add -
 
 ## 4. Production-Grade `docs/` Standards
 
-Documentation is the ONE technical deliverable maintained to production software engineering standards throughout the run:
+Documentation is the ONE technical deliverable maintained to production software engineering standards throughout the run, written so the user can also learn what tools were used, when, and why:
 
-- **`docs/decisions.md` (Running Decision Log):** Record **every** decision (technical, artistic, narrative, audio, UX) as it is made:
+- **`docs/decisions.md` (Running Decision Log):** Record **every** decision (technical, artistic, narrative, audio, UX) as it is made. Always explain why you chose one programming language over another, one game engine over another, one framework over another, and one creative/audio/build tool over another (plus what each tool is used for):
 
-| ID | Category | Decision | Alternatives considered and rejected | Rationale |
+| ID | Category | Decision | Alternatives considered and rejected | Why this choice (and when this tool/stack fits) |
 | --- | --- | --- | --- | --- |
-| D1 | Tech stack | ... | ... | ... |
+| D1 | Language / Engine | ... | ... | ... |
+
+- **`docs/assets.md` (Asset and Generation-Stack Catalog):** Log **every asset created** (3D models, sprites, textures, UI elements, cover/capsule art, SFX, music, voice lines, shaders/VFX). Embed images or screenshots (`![label](../assets/...)`) for visual assets and 3D renders, link relative file paths (`[track](../assets/audio/...)`) for audio files, and document the exact tool stack and workflow used to generate and process each one (for example Blender modeling/rendering, Audacity EQ/reverb, Lyria music generation, ffmpeg trimming, Web Audio synthesis):
+
+| Asset | Preview or path | Type | Tool stack used | How it was generated and processed |
+| --- | --- | --- | --- | --- |
+| Hero idle sprite | `![Hero idle](../assets/sprites/hero-idle.png)` | 2D sprite | Blender (EEVEE) + ImageMagick | Modeled low-poly mesh, rendered 8 orthographic frames, trimmed and packed into sheet. |
+| Forest theme | `[forest-theme.ogg](../assets/audio/forest-theme.ogg)` | Music | Lyria (`GEMINI_API_KEY`) + Audacity + ffmpeg | Generated base loop via Lyria, trimmed seamless loop and normalized loudness in Audacity, encoded OGG. |
 
 - **`docs/architecture.md`:** High-level system architecture, tech stack, asset pipeline, CLI design, and version-preservation mechanism. Update whenever architecture changes.
 - **`docs/research/`:** Every `/deep-research` output (geography, mythology, culture, history, gameplay preferences), also uploaded via `art add --kind research`.
 - **`docs/versions/`:** Per-version playtest findings and changelogs (`greybox.md`, `v0.1.md` .. `v0.6.md`).
 
-## 5. Final Human-Tester Distribution Package (with `v0.6`)
+## 5. Skill Curation, Repo-Local MCPs, and Supply-Chain Time Gate
+
+- **After choosing language and stack:**
+  1. Inspect `~/src/quickstarter` (`skills-manifest.json` and `templates/`) and install ONLY skills that actively help your chosen language/stack (avoid token bloat).
+  2. Prune unused skills (`npx skills remove <name>` or delete unused bundled/installed skills you do not need) to keep inventory and system prompt lean; reinstall later only if needed.
+- **Repo-local MCP servers:** Configure MCP servers strictly inside repo-local config (for example `.mcp.json`) and repo-local environments. NEVER modify global user/frontend MCP configs.
+- **Supply-Chain Time Gate checklist (every new package, binary, skill, or MCP not already on this machine or in `~/src/quickstarter`):**
+  - **JS/TS (`pnpm`):** Add `minimumReleaseAge: 10080` (7 days, in minutes) to `pnpm-workspace.yaml` before installing dependencies.
+  - **Python (`uv`):** Pass `--exclude-newer <YYYY-MM-DD>` set to at least 7 days before today.
+  - **Rust / GitHub / Skills / MCPs:** Verify the exact release/tag/commit timestamp is at least **7 days** old (and newly created repos/projects are at least **30 days** old unless from a verified official vendor).
+  - **Safety audit:** Check maintainer identity, adoption, license, and install/execution code (`postinstall`, `SKILL.md` commands, MCP source) before installing; pin exact versions in lockfiles.
+  - If a needed tool fails the time gate or looks sketchy, choose an older vetted version/alternative or trigger Gate 2 and ask the user.
+
+## 6. Final Human-Tester Distribution Package (with `v0.6`)
 
 Verify all items exist, are committed and pushed to `main`, and user-facing docs are published in Artifact Viewer:
 
@@ -82,9 +102,9 @@ Verify all items exist, are committed and pushed to `main`, and user-facing docs
 | User manual | `docs/manual.md` (+ Artifact Viewer) | Controls, gameplay loop, objectives, accessibility/settings, and 1-line CLI usage. |
 | Cover art and capsule art | `assets/marketing/` (or `docs/art/`) | High-resolution vertical/square cover art plus horizontal store/library capsule art. |
 | Artistic and narrative dossier | `docs/art-and-narrative-dossier.md` (+ Artifact Viewer) | Refined key characters, world/setting guide, complete narrative, and polished storyboards ready for real human testers. |
-| Production `docs/` | `docs/decisions.md`, `docs/architecture.md`, `docs/research/`, `docs/versions/` | Complete, current, zero stale descriptions. |
+| Production `docs/` | `docs/decisions.md`, `docs/assets.md`, `docs/architecture.md`, `docs/research/`, `docs/versions/` | Complete, current, zero stale descriptions; includes embedded visual asset previews, audio paths, and tool/language/engine/framework rationale. |
 
-## 6. Hourly `agent-usage` Check and Multi-Worker Handoff
+## 7. Hourly `agent-usage` Check and Multi-Worker Handoff
 
 Run `agent-usage --threshold 95` every hour.
 
