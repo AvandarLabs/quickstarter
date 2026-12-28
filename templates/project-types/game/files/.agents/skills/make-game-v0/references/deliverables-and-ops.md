@@ -32,6 +32,58 @@ Users never open multiple terminals or run multi-step commands. Use a community 
 
 Before starting improvements for the next version, tag the commit (`greybox`, `v0.1`, and each subsequent build) and snapshot its runnable bundle (or manage cached detached worktrees/builds under a gitignored `.game-versions/<tag>/` directory) so `game run <version>` always works offline in one command without disturbing `main`.
 
+### Isolated QA runs
+
+Tests, captures and benchmarks must never load or change the player's real data. Isolate every run that starts the game, including quick checks and headless ones.
+
+1. **Use expendable copies.** Run a disposable checkout with test assets and a new, empty user-data folder. A different save name inside the real folder is not isolation.
+2. **Prove the save location first.** Have the engine print its resolved save folder without loading any game code, and stop unless it is inside the test folder. A game can write a save during startup, before the first line of a test runs.
+3. **Fingerprint the real save, read-only.** Hash it before and after the run. If the hashes differ, stop and report both. The player may have been playing. Leave the files as they are, restore only from a known copy, and never reconstruct what they used to contain.
+4. **Hold the native lock until every process you started has exited.** A launcher can return while the game it started is still running. Track the game itself, stop only processes you own, and confirm they are gone before releasing the lock, including after a failure or interruption. Never remove another run's lock.
+
+On macOS with Godot 4.8, `HOME` moves `user://`, while `CFFIXED_USER_HOME` moves the home folder that Apple frameworks use. Set both. `CFFIXED_USER_HOME` alone leaves the real save exposed.
+
+```sh
+#!/bin/sh
+# Usage: qa-run.sh PROJECT COMMAND...
+# PROJECT is the absolute path of a disposable checkout. The game must run with
+# "--path PROJECT". Otherwise the script cannot see it and releases the lock early.
+set -eu
+project=$1; shift
+lock=/tmp/my-game-native.lock # Use the project's existing lock.
+qa=$(cd "$(mktemp -d)" && pwd -P)
+mkdir "$qa/home" "$qa/probe"
+
+isolated() { env -i PATH="$PATH" TMPDIR="$qa" HOME="$qa/home" CFFIXED_USER_HOME="$qa/home" "$@"; }
+fingerprint() { [ ! -d "$real" ] || find "$real" -type f -exec shasum -a 256 {} + | sort; }
+running() { pgrep -f -- "--path $project" >/dev/null; }
+
+# An empty project with the same save settings reports the location without running game code.
+{ printf 'config_version=5\n[application]\n'
+  grep -E '^config/(name|use_custom_user_dir|custom_user_dir_name)=' "$project/project.godot"
+} > "$qa/probe/project.godot"
+printf 'extends SceneTree\nfunc _initialize():\n\tprint("SAVES=", ProjectSettings.globalize_path("user://"))\n\tquit()\n' > "$qa/probe/probe.gd"
+saves=$(isolated godot --headless --path "$qa/probe" --script res://probe.gd | sed -n 's/^SAVES=//p')
+case "$saves" in "$qa/home/"*) ;; *) echo "Not isolated: $saves" >&2; exit 1 ;; esac
+real="$HOME/${saves#"$qa/home/"}"
+
+until mkdir "$lock" 2>/dev/null; do sleep 1; done
+release() { trap - EXIT; pkill -f -- "--path $project" || true; while running; do sleep 1; done; rmdir "$lock"; }
+trap release EXIT
+trap 'exit 130' INT TERM
+
+fingerprint > "$qa/before"
+status=0
+isolated "$@" || status=$?
+while running; do sleep 1; done
+fingerprint > "$qa/after"
+echo "Real save files checked: $(wc -l < "$qa/before")"
+cmp "$qa/before" "$qa/after" || { echo "The real save changed. Compare $qa/before and $qa/after." >&2; exit 1; }
+exit "$status"
+```
+
+A count of 0 means no real save was found, so check the path before relying on the comparison. The clean environment also keeps provider keys out of the game. Pass any variable a test needs by name.
+
 ## 3. Intermediate Milestone and Playtest Iteration Reports
 
 Publish a report to `docs/versions/<version>.md` AND Artifact Viewer (`art add --kind report`) whenever `greybox`, any intermediate playable level, `v0.1`, or a playtest round finishes. Notify the user immediately and follow the Phase 4 reassessment before starting another round.
@@ -69,6 +121,18 @@ Publish a report to `docs/versions/<version>.md` AND Artifact Viewer (`art add -
 - **Next round or final reassessment:** <worthwhile question or change to test, or evidence for stopping and what to preserve or simplify>
 ```
 
+### Strength of motion evidence
+
+State which kind of evidence supports each motion result, with its frame rate and sampling interval.
+
+| Evidence | Can support | Cannot support |
+| --- | --- | --- |
+| Frames at their original timestamps | Poses, contact, clipping, event timing and measured distances | Overall flow, rhythm, subtle snaps or sound |
+| Continuous playback at normal speed | Flow, weight and timing as a player sees them | Sound, unless the reviewer can hear it |
+
+- A defect visible in timestamped frames is a valid failure. Frames that look right leave flow unverified until someone watches playback.
+- Several reviewers reading the same frames still provide frame evidence. Report it as such, and never call a contact sheet playback.
+
 ## 4. Production-Grade `docs/` Standards
 
 Maintain production-grade documentation throughout the run so the user can see why decisions were made and reproduce the build and media checks.
@@ -104,6 +168,13 @@ machine does not establish which credentials a worker will use.
   Keep credentials available to separately authorized tool calls. If a
   dispatcher cannot guarantee the launch environment, start a verified
   subscription-authenticated terminal and have orchestration adopt it.
+- If the user asked for structured Chat sessions, launch agents in Chat
+  where the host supports it. After launch, record what actually started: the
+  mode, the frontend, model and effort, and the host and workspace. If the
+  receipt shows a different mode, report it and get the user's agreement
+  before using a terminal instead.
+- A failed Chat launch or expired sign-in is a blocker to report. Never
+  recover from it with an API key or another provider's credentials.
 - If subscription authentication cannot be verified, leave that launch
   blocked or use another subscription already authorized for the role.
 
