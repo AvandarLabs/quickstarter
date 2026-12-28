@@ -90,6 +90,23 @@ Maintain production-grade documentation throughout the run so the user can see w
 - **`docs/research/`:** Every `/deep-research` output (geography, mythology, culture, history, gameplay preferences), also uploaded via `art add --kind research`.
 - **`docs/versions/`:** Per-version playtest findings and changelogs (one file per build, starting with `greybox.md` and `v0.1.md`).
 
+### Agent authentication
+
+Check the account and authentication method in the environment that will
+actually start or resume the agent. A signed-in account on the coordinator's
+machine does not establish which credentials a worker will use.
+
+- Use the named subscription on the execution host. Check Claude with
+  `claude auth status` and Codex with `codex login status`. Confirm Claude
+  subscription OAuth or Codex ChatGPT sign-in and check that the harness
+  does not add a key or route the launch through another provider.
+- Exclude API-key and provider overrides from the agent launch process.
+  Keep credentials available to separately authorized tool calls. If a
+  dispatcher cannot guarantee the launch environment, start a verified
+  subscription-authenticated terminal and have orchestration adopt it.
+- If subscription authentication cannot be verified, leave that launch
+  blocked or use another subscription already authorized for the role.
+
 ### Paid API cost ledger
 
 Keep `docs/api-costs.md` current from the first potentially billable request.
@@ -121,7 +138,7 @@ purpose are clear. Include retries and failures when they may incur a charge.
 - **Repo-local MCP servers:** Configure MCP servers strictly inside repo-local config (for example `.mcp.json`) and repo-local environments. NEVER modify global user/frontend MCP configs.
 - **Global API keys and `.env.local` (specialized model jobs ONLY):**
   - Run `jpsyx keys list` to discover all globally configured keys with masked values (including `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPEN_ROUTER_API_KEY`).
-  - Allowed ONLY for specific specialized model tasks where a model is uniquely better suited (music/Lyria, voice, image, specialized OpenRouter dialogue/narrative generation, targeted creative passes; consult `/help-me-pick-a-model` when unsure). **NEVER** use API keys as a usage replacement for development or coding agents.
+  - Allowed only for specific standalone model tasks where a model is uniquely better suited (music/Lyria, voice, image, specialized OpenRouter dialogue or narrative requests, targeted creative passes). Consult `/help-me-pick-a-model` when unsure. Agent launches always follow [agent authentication](#agent-authentication).
   - Copy needed keys silently into gitignored `.env.local` without printing values to conversation:
     ```sh
     # From current shell environment (prints nothing, POSIX-safe):
