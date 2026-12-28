@@ -39,50 +39,64 @@ Tests, captures and benchmarks must never load or change the player's real data.
 1. **Use expendable copies.** Run a disposable checkout with test assets and a new, empty user-data folder. A different save name inside the real folder is not isolation.
 2. **Prove the save location first.** Have the engine print its resolved save folder without loading any game code, and stop unless it is inside the test folder. A game can write a save during startup, before the first line of a test runs.
 3. **Fingerprint the real save, read-only.** Hash it before and after the run. If the hashes differ, stop and report both. The player may have been playing. Leave the files as they are, restore only from a known copy, and never reconstruct what they used to contain.
-4. **Hold the native lock until every process you started has exited.** A launcher can return while the game it started is still running. Track the game itself, stop only processes you own, and confirm they are gone before releasing the lock, including after a failure or interruption. Never remove another run's lock.
+4. **Own the exact process, and hold the native lock until it exits.** Start the engine directly, wait on that process, and stop it only by the process ID you recorded. Searching by name, path or command line can miss your game or stop someone else's. Release the lock only after the wait ends, including after a failure or interruption. Never remove another run's lock.
 
 On macOS with Godot 4.8, `HOME` moves `user://`, while `CFFIXED_USER_HOME` moves the home folder that Apple frameworks use. Set both. `CFFIXED_USER_HOME` alone leaves the real save exposed.
 
 ```sh
 #!/bin/sh
-# Usage: qa-run.sh PROJECT COMMAND...
-# PROJECT is the absolute path of a disposable checkout. The game must run with
-# "--path PROJECT". Otherwise the script cannot see it and releases the lock early.
+# Usage: qa-run.sh GODOT PROJECT [GODOT ARGUMENTS...]
+# GODOT is the full path of the engine binary. PROJECT is a disposable checkout.
 set -eu
-project=$1; shift
+godot=$1; project=$(cd "$2" && pwd -P); shift 2
 lock=/tmp/my-game-native.lock # Use the project's existing lock.
+magic=$(head -c 2 "$godot")   # Stops here if the engine is not at that path.
+[ "$magic" != '#!' ] || { echo "Pass the engine binary, not a launcher script." >&2; exit 1; }
 qa=$(cd "$(mktemp -d)" && pwd -P)
 mkdir "$qa/home" "$qa/probe"
 
-isolated() { env -i PATH="$PATH" TMPDIR="$qa" HOME="$qa/home" CFFIXED_USER_HOME="$qa/home" "$@"; }
+# exec turns the calling process into the engine, so $! below is the engine's own ID.
+engine() { exec env -i PATH="$PATH" TMPDIR="$qa" HOME="$qa/home" CFFIXED_USER_HOME="$qa/home" "$godot" "$@"; }
 fingerprint() { [ ! -d "$real" ] || find "$real" -type f -exec shasum -a 256 {} + | sort; }
-running() { pgrep -f -- "--path $project" >/dev/null; }
 
 # An empty project with the same save settings reports the location without running game code.
 { printf 'config_version=5\n[application]\n'
-  grep -E '^config/(name|use_custom_user_dir|custom_user_dir_name)=' "$project/project.godot"
+  grep -E '^config/(name|use_custom_user_dir|custom_user_dir_name)(\.[a-z0-9_]+)*=' "$project/project.godot"
 } > "$qa/probe/project.godot"
 printf 'extends SceneTree\nfunc _initialize():\n\tprint("SAVES=", ProjectSettings.globalize_path("user://"))\n\tquit()\n' > "$qa/probe/probe.gd"
-saves=$(isolated godot --headless --path "$qa/probe" --script res://probe.gd | sed -n 's/^SAVES=//p')
+saves=$(engine --headless --path "$qa/probe" --script res://probe.gd | sed -n 's/^SAVES=//p')
 case "$saves" in "$qa/home/"*) ;; *) echo "Not isolated: $saves" >&2; exit 1 ;; esac
 real="$HOME/${saves#"$qa/home/"}"
 
-until mkdir "$lock" 2>/dev/null; do sleep 1; done
-release() { trap - EXIT; pkill -f -- "--path $project" || true; while running; do sleep 1; done; rmdir "$lock"; }
-trap release EXIT
-trap 'exit 130' INT TERM
-
+game= stops=0
+trap 'stops=$((stops + 1)); [ -z "$game" ] || kill "$game" 2>/dev/null || :' HUP INT TERM
+until mkdir "$lock" 2>/dev/null; do [ "$stops" = 0 ] || exit 130; sleep 1; done
+trap 'rmdir "$lock"' EXIT
 fingerprint > "$qa/before"
-status=0
-isolated "$@" || status=$?
-while running; do sleep 1; done
+[ "$stops" = 0 ] || exit 130
+
+engine --path "$project" "$@" &
+game=$!
+[ "$stops" = 0 ] || kill "$game" 2>/dev/null || : # A signal arrived before the ID was recorded.
+while :; do # A signal ends wait early, so wait again until the game itself has exited.
+  seen=$stops status=0
+  wait "$game" || status=$?
+  [ "$stops" != "$seen" ] || break
+done
+game=
+
 fingerprint > "$qa/after"
 echo "Real save files checked: $(wc -l < "$qa/before")"
 cmp "$qa/before" "$qa/after" || { echo "The real save changed. Compare $qa/before and $qa/after." >&2; exit 1; }
+[ "$stops" = 0 ] || exit 130
 exit "$status"
 ```
 
-A count of 0 means no real save was found, so check the path before relying on the comparison. The clean environment also keeps provider keys out of the game. Pass any variable a test needs by name.
+- **Save count:** 0 means no real save was found, so check the path before relying on the comparison.
+- **Clean environment:** Provider keys stay out of the game. Pass any variable a test needs by name.
+- **Stopping a run:** Press Ctrl-C, or send `TERM` to the script if it was started in the background, where Ctrl-C and `INT` may be ignored.
+- **Direct launches only:** The script owns one process, the engine it starts. A project launcher that detaches the game, restarts it or starts helpers needs its own process handling, which this example does not cover. That launcher must keep running until the game exits, or report the game's process ID so the lock stays held until that process ends. IDs are reused, so confirm that the start time still matches before stopping anything.
+- **Leftover lock:** If the script itself is force-killed, the lock stays and the game may still be running. Confirm that your game has exited before removing your own lock.
 
 ## 3. Intermediate Milestone and Playtest Iteration Reports
 
@@ -164,19 +178,43 @@ machine does not establish which credentials a worker will use.
   `claude auth status` and Codex with `codex login status`. Confirm Claude
   subscription OAuth or Codex ChatGPT sign-in and check that the harness
   does not add a key or route the launch through another provider.
+- Run those checks in a clean environment without a login shell. Shell
+  startup files can add keys that the agent never received, so a tool shell
+  does not show what the agent is using. If the agent sets
+  `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, pass it too so the check reads the
+  same account. The output can include an email address, so record only the
+  sign-in method and plan.
+
+  ```sh
+  env -i HOME="$HOME" USER="$USER" PATH="$PATH" claude auth status
+  ```
+
 - Exclude API-key and provider overrides from the agent launch process.
-  Keep credentials available to separately authorized tool calls. If a
-  dispatcher cannot guarantee the launch environment, start a verified
-  subscription-authenticated terminal and have orchestration adopt it.
-- If the user asked for structured Chat sessions, launch agents in Chat
-  where the host supports it. After launch, record what actually started: the
-  mode, the frontend, model and effort, and the host and workspace. If the
-  receipt shows a different mode, report it and get the user's agreement
-  before using a terminal instead.
-- A failed Chat launch or expired sign-in is a blocker to report. Never
-  recover from it with an API key or another provider's credentials.
+  Keep credentials available to separately authorized tool calls.
+- If the user asked for Chat, use the host's documented launch for a
+  supported Chat session first. If that is unavailable or its launch
+  environment cannot be verified, report it and get the user's agreement
+  before using a terminal. When a terminal is acceptable, start a verified
+  subscription-authenticated one and have orchestration adopt it.
+- After every launch, verify what actually started: the mode, the frontend,
+  model and effort, and the host and workspace. The requested settings are
+  not proof. Check the agent process for provider keys by name only, and
+  never print their values. On macOS, with `pid` set to the agent's process
+  ID:
+
+  ```sh
+  ps eww -o command= -p "$pid" | tr ' ' '\n' |
+    grep -oE '^(HOME|[A-Z_]*(API_KEY|AUTH_TOKEN|BASE_URL)|CLAUDE_CODE_USE_[A-Z]+)=' | sort -u
+  ```
+
+  `HOME=` should appear with no model provider names. If nothing appears,
+  the system hid that process's environment and the check proves nothing.
+- A failed Chat launch, an unexpected model or an expired sign-in is a
+  blocker to report. Never recover from it with an API key or by switching
+  providers automatically.
 - If subscription authentication cannot be verified, leave that launch
-  blocked or use another subscription already authorized for the role.
+  blocked. Use another subscription only if the user has already authorized
+  it for the role.
 
 ### Paid API cost ledger
 
